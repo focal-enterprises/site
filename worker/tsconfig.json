@@ -1,0 +1,17 @@
+{
+  // The Worker is type-checked on its own, against the Workers runtime types
+  // that `npm run types:worker` generates (no DOM types here).
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2024"],
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
+  },
+  "include": ["index.ts", "limits.ts", "worker-configuration.d.ts", "../src/lib/enquiry.ts"]
+}

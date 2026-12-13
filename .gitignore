@@ -25,3 +25,10 @@ screenshots/
 
 # Python
 __pycache__/
+
+# taste-skill asset kit (38 MB), fetched pinned by scripts/fetch-taste-assets.sh
+.claude/skills/design-taste-frontend/assets/
+.taste-skill/
+
+# Photo originals (large); graded masters live in src/assets/photos
+photos/source/

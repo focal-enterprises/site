@@ -1,0 +1,21 @@
+Copyright (c) 2026 Focal Enterprises. All rights reserved.
+
+This repository is public so that its checks can run in the open. Being able to
+read it does not give anyone a licence to copy, change, publish or reuse its
+code, text, design, logo, data or photos. Write to Focal Enterprises (the
+address is on the website) if you would like permission.
+
+Not covered by the line above, because they belong to others and keep their
+own licences:
+
+- Vendored agent skills in .claude/ (skills, agents, seo-shared): each folder
+  keeps its own LICENSE or NOTICE file; sources and versions are listed in
+  .claude/skills/README.md.
+- Fonts in public/fonts/: SIL Open Font License 1.1, see the OFL-*.txt file
+  next to each font.
+- Stand-in photos in src/assets/photos/ from Pexels, Unsplash, Pixabay and
+  Wikimedia Commons: each stays under its own licence and with its
+  photographer, as listed in TEMP-PHOTOS.md. The graded copy of a CC BY-SA
+  photo is shared under the same licence.
+- npm packages: installed from the registry under their own licences, not
+  stored in this repository.

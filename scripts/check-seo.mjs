@@ -1,5 +1,5 @@
 // Reads every built page in dist/ and fails on the SEO checklist basics:
-// one <h1>, title ≤ 60 chars, description 120–160 chars, unique titles and
+// one <h1>, title ≤ 60 chars, description 150–160 chars, unique titles and
 // descriptions, a canonical that matches the page's own URL, alt on every image,
 // and noindex only on pages that are allowed to carry it.
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -7,8 +7,10 @@ import { join, relative, sep } from "node:path";
 
 const SITE = "https://www.focalenterprises.com";
 const DIST = new URL("../dist/", import.meta.url).pathname;
-// Pages allowed to be noindex. "/" only while the home page is a placeholder.
-const NOINDEX_ALLOWED = new Set(["/", "/styleguide/", "/404/"]);
+// Pages allowed to be noindex. Home must be indexable from the Home PR on.
+const NOINDEX_ALLOWED = new Set(["/styleguide/", "/404/", "/enquiry-sent/", "/enquiry-not-sent/", "/search/"]);
+// Category pages stay noindex until the owner confirms what each holds.
+const NOINDEX_PREFIX = ["/tools/"];
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((f) => {
@@ -45,13 +47,13 @@ for (const file of walk(DIST)) {
   if (!title) fail("missing <title>");
   else if (title.length > 60) fail(`title is ${title.length} chars (max 60)`);
   if (!desc) fail("missing meta description");
-  else if (desc.length < 120 || desc.length > 160) fail(`description is ${desc.length} chars (want 120–160)`);
+  else if (desc.length < 150 || desc.length > 160) fail(`description is ${desc.length} chars (want 150–160)`);
   if (h1s !== 1) fail(`${h1s} <h1> elements (want exactly 1)`);
-  if (noindex && !NOINDEX_ALLOWED.has(path)) fail("unexpected noindex");
+  if (noindex && !NOINDEX_ALLOWED.has(path) && !NOINDEX_PREFIX.some((p) => path.startsWith(p))) fail("unexpected noindex");
   if (path !== "/404/" && canonical !== `${SITE}${path}`) fail(`canonical ${canonical} ≠ ${SITE}${path}`);
 
   for (const img of html.match(/<img\b[^>]*>/g) ?? []) {
-    if (!/\balt="/.test(img)) fail(`image without alt: ${img.slice(0, 80)}`);
+    if (!/\balt(="|[\s>])/.test(img)) fail(`image without alt: ${img.slice(0, 80)}`);
     if (!/\bwidth="/.test(img) || !/\bheight="/.test(img)) fail(`image without width/height: ${img.slice(0, 80)}`);
   }
 

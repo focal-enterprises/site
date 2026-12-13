@@ -1,10 +1,12 @@
 ---
+import WhatsAppFloat from "../components/WhatsAppFloat.astro";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import ActionBar from "../components/ActionBar.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
+import EnquiryDialog from "../components/EnquiryDialog.astro";
 import { business } from "../lib/business";
 import { businessSchema, type Crumb } from "../lib/schema";
 
@@ -18,20 +20,29 @@ interface Props {
   /** Breadcrumb trail below Home; omit on the home page. */
   crumbs?: Crumb[];
   noindex?: boolean;
+  /** Leave this page out of on-site search (Home lists everything; it only adds noise to results). */
+  unsearchable?: boolean;
   /** Absolute path of a 1200×630 Open Graph image, e.g. "/og/ms-plates.png". */
   ogImage?: string;
+  /** The header sits over this page's hero photo. */
+  overlay?: boolean;
+  /** Which face sets this page's first-screen headline; kept for page compatibility; every page now preloads Manrope (round 6). */
+  headlineFont?: "stencil" | "display";
 }
 
-const { title, description, pageName, crumbs, noindex = false, ogImage } = Astro.props;
+const { title, description, pageName, crumbs, noindex = false, unsearchable = false, ogImage, overlay = false, headlineFont = "display" } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+const ogImageUrl = new URL(ogImage ?? "/og-default.jpg", Astro.site).href;
 const beaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 const trail: Crumb[] | undefined = crumbs && [{ name: "Home", path: "/" }, ...crumbs];
+// The HTML `blocking` attribute is newer than the typings; spread it as a plain attribute.
+const renderBlocking = { blocking: "render" } as Record<string, string>;
+import viewTransitionHead from "../scripts/view-transition-head.js?raw";
 ---
 
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" data-type="place">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -39,19 +50,23 @@ const trail: Crumb[] | undefined = crumbs && [{ name: "Home", path: "/" }, ...cr
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#f7f5f1" />
+    <meta name="theme-color" content="#12171c" />
+    <meta name="page-type" content="place" />
+    <meta name="site-kind" content="other" />
+    <meta name="page-kind" content="place" />
+    <!-- Home's Steel card grows into the steel page's header (A7). HubHero names
+         /steel/'s photo "hub-steel"; the Home card takes the same name only on the way
+         out, and only when its own page is the destination. A hub photo never fades
+         over the next page, and a hub page reached from anywhere but Home skips the
+         transition. Render-blocking in <head> so pagereveal is caught on the first frame. -->
+    <script is:inline {...renderBlocking} set:html={viewTransitionHead} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/logo.svg" as="image" type="image/svg+xml" />
+    <slot name="head" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link
-      rel="preload"
-      href="/fonts/plex-sans-latin-wght-531.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href="/fonts/manrope-latin-wght-532.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-latin-wdth-531.woff2" as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={business.name} />
@@ -79,37 +94,58 @@ const trail: Crumb[] | undefined = crumbs && [{ name: "Home", path: "/" }, ...cr
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
-    {
-      trail && (
-        <div class="container crumb-row">
-          <Breadcrumbs crumbs={trail} />
-        </div>
-      )
-    }
-    <main id="main">
+    <Header overlay={overlay} page={pageName} />
+    <main id="main" data-pagefind-body={noindex || unsearchable ? undefined : ""}>
+      {
+        trail && (
+          <div class:list={["container", "crumb-row", { "crumb-over": overlay }]}>
+            <Breadcrumbs crumbs={trail} />
+          </div>
+        )
+      }
       <slot />
     </main>
     <Footer page={pageName} />
     <ActionBar page={pageName} />
+    <WhatsAppFloat page={pageName} />
+    <EnquiryDialog page={pageName} />
+    <script>
+      import "../scripts/site.ts";
+    </script>
   </body>
 </html>
 
 <style>
   .skip {
     position: absolute;
-    left: var(--space-4);
+    left: var(--s-2);
     top: -100px;
-    padding: var(--space-3) var(--space-4);
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: var(--radius-2);
+    padding: 0.75rem var(--s-2);
+    background: var(--orange);
+    color: var(--graphite);
+    font-weight: 600;
+    border-radius: var(--r-sm);
     z-index: 20;
   }
   .skip:focus {
-    top: var(--space-4);
+    top: var(--s-2);
+  }
+  .skip:focus-visible {
+    outline: 3px solid var(--graphite);
+    outline-offset: 3px;
+  }
+  .crumb-over {
+    position: absolute;
+    top: var(--header-h);
+    inset-inline: 0;
+    z-index: 5;
+    color: var(--white);
+  }
+  .crumb-over :global(a),
+  .crumb-over :global(li) {
+    color: var(--steel-100);
   }
   .crumb-row {
-    padding-top: var(--space-3);
+    padding-top: var(--s-2);
   }
 </style>

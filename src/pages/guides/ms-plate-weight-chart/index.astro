@@ -1,0 +1,46 @@
+---
+/** Guide: MS plate weight chart (plan). Pure geometry at 7.85 g/cm³; no owner figures. */
+import Base from "../../../layouts/Base.astro";
+import PlateWeight from "../../../components/PlateWeight.astro";
+import "../../../styles/prose.css";
+const page = "MS plate weight chart";
+---
+
+<Base
+  title="MS plate weight chart: kg per sheet by thickness"
+  description="Theoretical weight of MS plate by thickness: kg per square metre and per 1500, 2000 and 2500 × 6300 mm sheet, at 7.85 g/cm³, with a calculator for any size."
+  pageName={page}
+  crumbs={[{ name: "Steel", path: "/steel/" }, { name: "MS plates", path: "/steel/ms-plates/" }, { name: "Weight chart", path: "/guides/ms-plate-weight-chart/" }]}
+>
+  <section class="section prose-page">
+    <div class="container prose">
+      <h1 class="display">MS plate weight chart</h1>
+      <p class="lead">Theoretical weight of mild steel plate, worked out at 7.85 g/cm³.</p>
+      <p>Weight per square metre = thickness in mm × 7.85 kg. A sheet’s weight is that figure × width × length in metres. Actual weights vary with the mill’s rolling tolerance, and steel is billed on the weighbridge.</p>
+      <section class="table-wrap" tabindex="0" aria-label="MS plate weight table">
+        <table>
+          <caption class="visually-hidden">MS plate weight by thickness</caption>
+          <thead><tr><th class="num" scope="col">Thickness (mm)</th><th class="num" scope="col">kg per m²</th><th class="num" scope="col">2500 × 6300 (kg)</th><th class="num" scope="col">2000 × 6300 (kg)</th><th class="num" scope="col">1500 × 6300 (kg)</th></tr></thead>
+          <tbody>
+          <tr><td class="num">5</td><td class="num">39.25</td><td class="num">618</td><td class="num">495</td><td class="num">371</td></tr>
+          <tr><td class="num">6</td><td class="num">47.10</td><td class="num">742</td><td class="num">593</td><td class="num">445</td></tr>
+          <tr><td class="num">8</td><td class="num">62.80</td><td class="num">989</td><td class="num">791</td><td class="num">593</td></tr>
+          <tr><td class="num">10</td><td class="num">78.50</td><td class="num">1,236</td><td class="num">989</td><td class="num">742</td></tr>
+          <tr><td class="num">12</td><td class="num">94.20</td><td class="num">1,484</td><td class="num">1,187</td><td class="num">890</td></tr>
+          <tr><td class="num">16</td><td class="num">125.60</td><td class="num">1,978</td><td class="num">1,583</td><td class="num">1,187</td></tr>
+          <tr><td class="num">20</td><td class="num">157.00</td><td class="num">2,473</td><td class="num">1,978</td><td class="num">1,484</td></tr>
+          <tr><td class="num">25</td><td class="num">196.25</td><td class="num">3,091</td><td class="num">2,473</td><td class="num">1,855</td></tr>
+          <tr><td class="num">32</td><td class="num">251.20</td><td class="num">3,956</td><td class="num">3,165</td><td class="num">2,374</td></tr>
+          <tr><td class="num">40</td><td class="num">314.00</td><td class="num">4,946</td><td class="num">3,956</td><td class="num">2,967</td></tr>
+          <tr><td class="num">50</td><td class="num">392.50</td><td class="num">6,182</td><td class="num">4,946</td><td class="num">3,709</td></tr>
+          <tr><td class="num">63</td><td class="num">494.55</td><td class="num">7,789</td><td class="num">6,231</td><td class="num">4,673</td></tr>
+          <tr><td class="num">80</td><td class="num">628.00</td><td class="num">9,891</td><td class="num">7,913</td><td class="num">5,935</td></tr>
+          <tr><td class="num">100</td><td class="num">785.00</td><td class="num">12,364</td><td class="num">9,891</td><td class="num">7,418</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <p>The sizes in this chart are common mill sizes, not a stock list. For what we hold today, <a href="/steel/ms-plates/">see MS plates</a> or send your size on WhatsApp.</p>
+    </div>
+  </section>
+  <PlateWeight page={page} />
+</Base>

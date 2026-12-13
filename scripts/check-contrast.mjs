@@ -9,18 +9,37 @@ const tokens = Object.fromEntries(
 
 // [text, background, minimum ratio, where it's used]
 const pairs = [
-  ["ink", "paper", 4.5, "body text"],
-  ["ink-muted", "paper", 4.5, "secondary text"],
-  ["ink", "panel", 4.5, "text on panels, footer"],
-  ["ink-muted", "panel", 4.5, "secondary text on panels"],
-  ["ink", "panel-strong", 4.5, "text on strong panels"],
-  ["ink", "accent", 4.5, "primary button label"],
-  ["ink", "accent-strong", 4.5, "primary button label, hover"],
-  ["accent-text", "paper", 4.5, "orange text on paper"],
-  ["paper", "ink", 4.5, "skip link"],
-  ["focus", "paper", 3, "focus ring (non-text)"],
-  ["rule", "paper", 1.3, "hairlines (decorative, informational only)"],
+  ["graphite", "white", 7, "body text and headings on white (AAA)"],
+  ["graphite", "steel-100", 7, "text on a pressed secondary button (AAA)"],
+  ["steel-600", "white", 4.5, "muted text on white (AA; AAA for large)"],
+  ["steel-600", "steel-100", 4.5, "muted text on steel-100 (AA)"],
+  ["ink", "white", 7, "headings and text on the white bands (AAA)"],
+  ["graphite", "bone", 7, "text and rules on bone, the main light ground (AAA)"],
+  ["graphite", "paper", 7, "text on the quiet ground and range cards (AAA)"],
+  ["steel-600", "paper", 4.5, "muted text on paper: range lines, phone labels (AA)"],
+  ["graphite", "bone", 3, "focus ring on bone (non-text)"],
+  ["white", "graphite", 7, "text on graphite (AAA)"],
+  ["steel-100", "graphite", 7, "body text on graphite (AAA)"],
+  ["steel-400", "graphite", 4.5, "muted text on graphite (AA; AAA for large)"],
+  ["steel-400", "graphite-raised", 4.5, "muted text on raised graphite (AA)"],
+  ["white", "graphite-raised", 7, "menu text on raised graphite (AAA)"],
+  ["graphite", "orange", 7, "button labels and text on the orange wall (AAA)"],
+  ["graphite", "orange-press", 4.5, "pressed primary button label (AA)"],
+  ["orange", "graphite", 3, "focus ring on graphite (non-text)"],
+  ["graphite", "white", 3, "focus ring on white (non-text)"],
+  ["steel-400", "white", 1.3, "rules on white (decorative)"],
+  ["steel-600", "graphite", 1.3, "rules on graphite (decorative)"],
+  ["ink", "bone", 7, "register text on bone (AAA)"],
+  ["ink", "paper", 7, "register rows on paper (AAA)"],
+  ["oxblood", "bone", 4.5, "register rules, stamp and small labels on bone (AA)"],
+  ["oxblood", "paper", 4.5, "stamp text on paper rows (AA)"],
+  ["steel-600", "bone", 4.5, "muted text on bone (AA)"],
+  ["brass", "graphite", 4.5, "brass figures and marks on night (AA)"],
+  ["brass", "navy", 4.5, "brass figures on the gauge section (AA)"],
+  ["white", "navy", 7, "text on the gauge section (AAA)"],
+  ["steel-400", "navy", 4.5, "muted text on the gauge section (AA)"],
 ];
+// Never used, and kept out by DESIGN.md: white on orange (2.5:1), steel-400 text on white (2.9:1).
 
 const lum = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => {

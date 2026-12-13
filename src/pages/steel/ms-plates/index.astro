@@ -1,0 +1,64 @@
+---
+/** MS plates (plan Phase 1). Confirmed facts and current standards only; grades,
+ * sizes and thickness range appear once the owner confirms them (items 1–5). */
+import Base from "../../../layouts/Base.astro";
+import HubHero from "../../../components/HubHero.astro";
+import PlateWeight from "../../../components/PlateWeight.astro";
+import BrandsWeStock from "../../../components/BrandsWeStock.astro";
+import SpecCard from "../../../components/SpecCard.astro";
+import "../../../styles/prose.css";
+const page = "MS plates";
+const faq = [
+  { q: "Which standard do your MS plates follow?", a: "IS 2062 (Part 1):2025, which replaced IS 2062:2011 on 29 June 2026. Certificates on older stock may still cite the 2011 edition; the steel is the same." },
+  { q: "Do I get a mill test certificate?", a: "Yes. Every supply comes with the mill test certificate from the mill that rolled the plate." },
+  { q: "Must IS 2062 plate carry the BIS Standard Mark?", a: "Yes, by law. Under the Steel and Steel Products Quality Control Order, IS 2062 plate may be sold only with the BIS Standard Mark under a valid licence. Check the mark and the mill test certificate when the plate arrives." },
+  { q: "What is today’s rate?", a: "Steel rates change daily with the mills. Send the thickness, size and quantity on WhatsApp and we reply with today’s rate and stock." },
+];
+---
+
+<Base
+  title="MS plate supplier across India | Focal Enterprises, Bhopal"
+  description="MS plates to IS 2062 (Part 1):2025 from SAIL, Jindal Steel and AM/NS India, with the mill test certificate, supplied across India. Today’s rate on WhatsApp."
+  pageName={page}
+  crumbs={[{ name: "Steel", path: "/steel/" }, { name: page, path: "/steel/ms-plates/" }]}
+  overlay
+  headlineFont="display"
+>
+  <HubHero photo="hero" title="MS plates" lead="Hot rolled mild steel plate to IS 2062, from the mills, with the mill test certificate." page={page} />
+
+  <section class="section prose-page">
+    <div class="container prod-grid">
+    <div class="prose">
+      <h2>What we supply</h2>
+      <p>Hot rolled MS plate for fabrication, structures, machinery bases and tanks, rolled to IS&nbsp;2062 (Part&nbsp;1):2025 by SAIL, Jindal Steel and AM/NS India. Tell us the thickness, width, length and grade you need, and we confirm what is in the godown today.</p>
+
+      <h2>The standard: IS&nbsp;2062 (Part&nbsp;1):2025</h2>
+      <div class="std-change" role="group" aria-label="IS 2062 changed in 2026">
+        <p class="std-old"><span translate="no">IS 2062:2011</span><span>withdrawn 29 June 2026 · 9 grades</span></p>
+        <span class="std-arrow" aria-hidden="true">→</span>
+        <p class="std-new"><span translate="no">IS 2062 (Part 1):2025</span><span>in force · 11 grades</span></p>
+      </div>
+      <p>IS 2062:2011 was withdrawn on 29 June 2026. Its replacement, IS&nbsp;2062 (Part&nbsp;1):2025, covers hot rolled medium and high tensile structural steel and has 11 grades instead of 9. Quenched and tempered plate moved to a separate Part 2.</p>
+      <p>Plate rolled before the change may come with a certificate that cites IS 2062:2011. That is expected, and we can explain any certificate before you accept the load.</p>
+
+      <h2>Mill test certificate and BIS traceability</h2>
+      <p>Every supply comes with the mill test certificate. It records the mill, the standard, the grade and the chemistry and strength results for the heat of steel your plate came from.</p>
+      <p>IS 2062 plate falls under the Steel and Steel Products Quality Control Order. No one may sell, store or show it for sale without the BIS Standard Mark under a valid licence.</p>
+      <p>When the steel arrives, check that the mill, standard, grade and size on the certificate match your bill and the plate. If anything does not match, tell us before you accept the load.</p>
+
+      <h2>Common questions</h2>
+      <div class="faq-acc">{faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
+      <p><a href="/guides/ms-plate-weight-chart/">MS plate weight chart</a> · <a href="/guides/mill-test-certificate/">How to read an MTC</a> · <a href="/steel/">All steel</a></p>
+    </div>
+    <SpecCard stamp="IS 2062 E250" stampNote="E250 means a minimum yield strength of 250 MPa, the everyday grade for fabrication." item="MS plates" page={page} rows={[["Standard", "IS 2062 (Part 1):2025"], ["Mills", "SAIL, Jindal Steel, AM/NS India"], ["Certificate", "Mill test certificate with every supply"]]} />
+    </div>
+  </section>
+
+  <PlateWeight page={page} />
+  <BrandsWeStock slug="steel" title="Mills we stock" heading="prose" />
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  })} />
+</Base>

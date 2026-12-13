@@ -1,33 +1,340 @@
 ---
 /**
- * Placeholder until the Home page pull request. noindex so it can never be
- * indexed if a preview is shared.
+ * Home (audit 2026-12-11: lighter grounds, one quote path):
+ * hero (photo, headline, search, WhatsApp) · what we supply (steel leads, four
+ * ranges beside it) · jobs · the WhatsApp ask (the one form; e-mail opens the
+ * shared enquiry panel) · why workshops buy here · who you are buying from · footer.
+ * Grounds alternate bone and white; the hero photo and the footer are the only dark bands.
+ * System: DESIGN.md.
  */
 import Base from "../layouts/Base.astro";
+import Photo from "../components/Photo.astro";
+import Icon from "../components/Icon.astro";
+import AskBuilder from "../components/AskBuilder.astro";
+import { Picture } from "astro:assets";
+import heroYard from "../assets/photos/hero-yard.jpg";
+import HeroSearch from "../components/HeroSearch.astro";
+import { showUnconfirmed } from "../lib/flags";
+import { checks, jobs, ranges, whyUs } from "../data/home";
+import { business, formatAddress, formatPhone, telHref, shareAddressHref } from "../lib/business";
+
+const page = "Home";
+const shown = <T extends { confirmed: boolean }>(xs: T[]) => xs.filter((x) => x.confirmed || showUnconfirmed);
+const checksShown = shown(checks).filter((c) => c.label !== "Mills" && c.label !== "Sample MTC");
+const heroChoice = import.meta.env.PUBLIC_HERO === "yard" ? "yard" : "ai";
 ---
 
 <Base
-  title="Focal Enterprises, Bhopal: steel and industrial supplies"
-  description="Site in progress. Focal Enterprises, Bhopal: MS plates, structural steel, coils, hollow sections, cutting tools, welding consumables, oils and sealants."
-  pageName="home"
-  noindex
+  title="Steel, oils, tools across India | Focal Enterprises, Bhopal"
+  description="Steel plate and sections with the mill test certificate, plus oils, cutting tools, welding rods and measuring tools, from one Bhopal supplier, across India."
+  pageName={page}
+  unsearchable
+  overlay
+  headlineFont="display"
 >
-  <section class="container placeholder">
-    <h1>Focal Enterprises</h1>
-    <p class="prose">
-      Groundwork build. The home page arrives in the next pull request; see
-      <a href="/styleguide/">the style guide</a> for the tokens and components.
-    </p>
+  <!-- 1. Hero: the godown photo full screen with a scrim on the reading side, the one
+       headline (the largest type on Home), search, "Write your list" (to the WhatsApp composer) and Call.
+       No opening moment (audit 12 Dec): the first screen is final from the first paint. -->
+  <section class="hx" aria-labelledby="hero-title">
+    <div class="hx-photo" aria-hidden="true">
+      {
+        /* Hero photo (2026-12-11): the AI godown placeholder by default; PUBLIC_HERO=yard brings back
+           the owner-picked yard photo for comparison. Neither is deleted. */
+        heroChoice === "yard" ? (
+          <Picture src={heroYard} alt="" formats={["avif", "webp"]} widths={[480, 640, 960, 1219]} sizes="100vw" quality={42} loading="eager" fetchpriority="high" decoding="sync" class="hx-img" />
+        ) : (
+          <Photo name="ai-hero-godown" widths={[640, 960, 1280, 1600, 1920, 2432]} quality={32} sizes="(max-width: 63.99rem) calc(88vh * 1.778), max(100vw, calc(min(100vh, 56rem) * 1.778))" priority alt="" class="hx-img hx-img-ai" />
+        )
+      }
+    </div>
+    <div class="container hx-grid">
+      <div class="hx-main">
+        <h1 id="hero-title" class="hx-title">Steel, oils and tools, quoted on WhatsApp today</h1>
+        <p class="hx-lead">
+          Plate and sections, oils and lubricants, cutting tools, welding and measuring tools for workshops across India. Send your list and we reply with what is in stock and the rate.
+        </p>
+        <!-- Two-customer review (2026-12-09): the buyer who knows his item searches first, on every screen. -->
+        <div class="hx-search"><HeroSearch id="hero-q" tone="photo" /></div>
+        <!-- Unslop: one primary action and one quiet secondary. The button goes to the composer,
+             so it says so; only buttons that open WhatsApp say "WhatsApp" (audit 12 Dec). -->
+        <div class="hx-actions" data-pagefind-ignore>
+          <a class="btn btn-primary hx-wa" href="#ask"><Icon name="quote" /><span>Write your list</span></a>
+          <a class="hx-call" href={telHref(business.phones.primary)}><Icon name="phone" /><span>Call&nbsp;{formatPhone(business.phones.primary)}</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ranges (user 2026-12-11: steel may lead, oils and tools stay clearly visible).
+       Steel is the first, larger tile; the other four sit beside it (desktop) or
+       below it two by two (phones). Photo above, name below on paper: no scrim. -->
+  <section class="section ranges on-bone" aria-labelledby="ranges-title">
+    <div class="container">
+      <h2 id="ranges-title" class="display">What we supply</h2>
+      <ul class="range-grid">
+        {
+          ranges.map((r) => (
+            <li>
+              <a class="range" href={r.href}>
+                <span class="range-frame" data-vt-name={r.href === "/steel/" ? "hub-steel" : undefined}><Photo name={r.photo} sizes={r.photo === "steel" ? "(min-width: 64rem) 50vw, 100vw" : "(min-width: 64rem) 25vw, 50vw"} alt="" class="range-photo" /></span>
+                <span class="range-text">
+                  <span class="range-name">{r.name}</span>
+                  <span class="range-line">{r.line}</span>
+                  <span class="range-go">See the range <Icon name="arrow-right" /></span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Jobs (user 2026-12-09, "mix of A and C"): start from the work; each card pulls steel and supplies together. -->
+  <section class="section jobs on-white" aria-labelledby="jobs-title">
+    <div class="container">
+      <h2 id="jobs-title" class="display">What are you working on?</h2>
+      <ul class="job-grid">
+        {
+          jobs.map((j) => (
+            <li class="job">
+              <div class="job-body">
+                <h3 class="job-name">{j.name}</h3>
+                <ul class="job-items">{j.items.map((it) => <li><a href={it.href}>{it.label}</a></li>)}</ul>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- The one quote path on Home (audit 2026-12-11): the WhatsApp composer, a dark card
+       on the light ground. The enquiry form is a link to the shared panel, not a second form.
+       id="enquiry" stays here so "/#enquiry" (the no-script fallback) lands on it. -->
+  <section class="section ask-band on-bone" id="ask" aria-label="Tell us what you need" data-pagefind-ignore>
+    <div class="container ask-band-inner">
+      <AskBuilder />
+      <p class="ask-email" id="enquiry">Prefer e-mail? <a class="btn btn-secondary" href="/contact/#contact-form-title" data-enquire><span>Send an enquiry</span></a></p>
+    </div>
+  </section>
+
+  <!-- Why us: true for every range. -->
+  <section class="section why-us on-white" aria-labelledby="whyus-title">
+    <div class="container">
+      <h2 id="whyus-title" class="display">Why workshops buy from us</h2>
+      <ul class="why-list">{whyUs.map((w) => (<li><h3>{w.title}</h3><p>{w.text}</p></li>))}</ul>
+    </div>
+  </section>
+
+  <!-- 6. Who you're buying from: things a buyer can check (ADHD run), not "to confirm" figures. -->
+  <section class="section checks-section on-bone" aria-labelledby="checks-title">
+    <div class="container">
+      <h2 id="checks-title" class="display">Who you are buying from</h2>
+      <dl class="checks">
+        <div class="check">
+          <dt>Office</dt>
+          <dd>
+            <address>{business.name}, {formatAddress(business.office)}</address>
+            <span class="check-actions">
+              <a href={shareAddressHref(business.office)} rel="noopener" data-share-address>Share location</a>
+              <a href={telHref(business.phones.primary)}>{`Call\u00A0${formatPhone(business.phones.primary)}`}</a>
+            </span>
+          </dd>
+        </div>
+        {
+          checksShown.map((c) => (
+            <div class:list={["check", { unconfirmed: !c.confirmed }]}>
+              <dt>{c.label}</dt>
+              <dd>{c.label === "Find us on" ? (<span class="find-us"><a href={business.mapsUrl!} rel="noopener">Google</a><a href={business.sameAs![0]} rel="noopener">IndiaMART</a><a href={business.sameAs![1]} rel="noopener">Instagram</a></span>) : c.label === "Sample MTC" ? <a href="/guides/mill-test-certificate/#sample">{c.value}</a> : c.label === "Sales" ? <a href={telHref(business.salesPhone!)}>{c.value}</a> : c.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </section>
 </Base>
 
 <style>
-  .placeholder {
-    padding-block: var(--space-8);
+  /* ---------- Hero ----------
+     The photo with a scrim on the reading side only; one primary action and one quiet
+     secondary. Fits a 1440×810 laptop screen. The hero headline is the largest type
+     on the page: section headings use --text-display (30 → 48px). */
+  .hx {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-height: min(100svh, 56rem);
     display: grid;
-    gap: var(--space-4);
+    align-items: center;
+    padding-block: calc(var(--header-h) + var(--s-6)) var(--s-8);
+    color: var(--white);
+    background: var(--graphite);
   }
-  h1 {
-    font-size: var(--text-3xl);
+  .hx-photo { position: absolute; inset: 0; z-index: -1; }
+  .hx-photo :global(picture) { display: block; width: 100%; height: 100%; }
+  .hx-photo :global(.hx-img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+  /* The godown placeholder: keep the plate stacks (right of centre) in frame at every width. */
+  .hx-photo :global(.hx-img-ai) { object-position: 68% 62%; }
+  .hx-photo::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgb(11 14 18 / 0.7) 0%, rgb(11 14 18 / 0) 24%),
+      linear-gradient(90deg, rgb(11 14 18 / 0.78) 0%, rgb(11 14 18 / 0.5) 42%, rgb(11 14 18 / 0) 68%);
   }
+  .hx-grid { display: grid; }
+  .hx-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); max-width: 44rem; min-width: 0; }
+  .hx-title {
+    /* 42px on phones = about 2.5× the 17px body (user, reply 8). Capped at 12vw so the
+       longest word ("WhatsApp") still fits a phone at 150–200% browser text (audit 12 Dec). */
+    font-size: min(clamp(2.625rem, 1rem + 3.8vw, 4.5rem), 12vw);
+    line-height: 1.02;
+    text-wrap: balance;
+    max-width: 10.2em; /* em, not ch: ch differs between the fallback and the web font, so the measure jumped when fonts landed (CLS, review 2026-12-12) */
+  }
+  .hx-lead { font-size: var(--text-lead); line-height: 1.5; max-width: 24.4em; color: var(--steel-100); }
+  .hx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-1); }
+  .hx-call { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--white); font-weight: 600; text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .hx-call:hover span { text-decoration: underline; text-underline-offset: 4px; }
+  }
+  .hx-search { max-width: 34rem; margin-top: var(--s-1); position: relative; z-index: 6; }
+  .hx-search :global(.search-label) { color: var(--white); font-weight: 600; }
+  @media (max-width: 63.99rem) {
+    .hx { min-height: 88svh; padding-bottom: var(--s-6); }
+    .hx-photo::after { background: linear-gradient(0deg, rgb(11 14 18 / 0.86) 0%, rgb(11 14 18 / 0.55) 55%, rgb(11 14 18 / 0.2) 100%); }
+  }
+
+  /* No opening moment (audit 12 Dec, A2). The old wipe and rise waited for the bundled
+     script to set the device tier, so the painted hero was hidden and faded back in.
+     Starting it from CSS alone would hide the h1 (the LCP element) at first paint and
+     cover the LCP photo, so it is dropped: the hero is final from the first frame. */
+
+  /* ---------- Ranges ----------
+     Steel first and larger; the four others two by two beside it (from 64rem) or
+     under it (phones and tablets). Each photo reads in full: the name sits under it
+     on paper, so there is no dark scrim and no orphan tile. */
+  .range-grid {
+    list-style: none;
+    padding: 0;
+    margin: var(--s-6) 0 0;
+    display: grid;
+    gap: var(--s-2);
+    /* Two to a row on phones; one when browser text is large (audit 12 Dec, 200%). */
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  }
+  .range-grid > li { display: grid; min-width: 0; }
+  .range-grid > li:first-child { grid-column: 1 / -1; }
+  @media (min-width: 64rem) {
+    .range-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); }
+    .range-grid > li:first-child { grid-column: span 2; grid-row: span 2; }
+  }
+  .range {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--paper);
+    border: 1px solid rgb(20 17 13 / 0.1);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .range-frame { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--steel-400); }
+  .range-grid > li:first-child .range-frame { aspect-ratio: 16 / 9; }
+  @media (min-width: 64rem) {
+    .range-grid > li:first-child .range { grid-template-rows: 1fr auto; }
+    .range-grid > li:first-child .range-frame { aspect-ratio: auto; min-height: 16rem; }
+  }
+  .range :global(.range-photo), .range :global(.range-photo img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .range-text { min-width: 0; overflow-wrap: break-word; display: grid; align-content: start; gap: 4px; padding: var(--s-2) var(--s-3) var(--s-1); }
+  .range-name { font-family: var(--font-sans); font-weight: 600; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.2; letter-spacing: -0.01em; }
+  .range-grid > li:first-child .range-name { font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem); }
+  .range-line { color: var(--steel-600); line-height: 1.4; font-size: var(--text-small); }
+  .range-grid > li:first-child .range-line { font-size: var(--text-body); }
+  .range-go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; font-size: var(--text-small); }
+  .range-go :global(svg) { transition: translate 160ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .range { transition: border-color var(--dur-press) var(--ease-out); }
+    .range:hover { border-color: rgb(20 17 13 / 0.4); }
+    .range:hover .range-go :global(svg) { translate: 2px 0; }
+  }
+  .range:active { scale: 0.99; }
+  @media (max-width: 47.99rem) {
+    .range-text { padding: var(--s-1) var(--s-2) 0; }
+    .range-grid > li:not(:first-child) .range-line { display: none; }
+  }
+
+  /* ---------- Jobs: light cards on white ---------- */
+  .on-white { background: var(--white); color: var(--ink); }
+  .job-grid { list-style: none; padding: 0; margin: var(--s-6) 0 0; display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+  .job { display: grid; border-radius: var(--r-md); background: var(--bone); }
+  .job-body { display: grid; align-content: start; gap: var(--s-2); padding: var(--s-4); }
+  .job-name { margin: 0; font-size: clamp(1.25rem, 1rem + 0.6vw, 1.5rem); }
+  .job-items { list-style: none; margin: 0; padding: 0; display: grid; }
+  .job-items a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--ink); text-decoration: none; border-bottom: 1px solid rgb(20 17 13 / 0.12); font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) {
+    .job-items a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  }
+
+  /* ---------- The ask: the dark card on bone, the e-mail route under it ---------- */
+  /* minmax(0, 1fr): the card never grows past the screen at large browser text (audit 12 Dec). */
+  .ask-band-inner { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--s-3); }
+  .ask-band-inner > :global(.ask) { width: 100%; }
+  .ask-email { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-1) var(--s-2); font-weight: 600; scroll-margin-top: calc(var(--header-h) + var(--s-2)); }
+
+  /* ---------- Why us ---------- */
+  .why-list { list-style: none; padding: 0; margin: var(--s-6) 0 0; display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+  .why-list li { border-top: 2px solid var(--graphite); padding-top: var(--s-3); }
+  .why-list h3 { margin: 0 0 var(--s-2); font-size: clamp(1.25rem, 1rem + 0.6vw, 1.5rem); }
+  .why-list p { margin: 0; color: var(--steel-600); max-width: 22em; }
+
+  /* ---------- Who you're buying from ----------
+     A register: a 2px graphite rule, label left, the thing you can check right.
+     Rows only for what's confirmed. */
+  .checks-section { padding-block: var(--section); }
+  .checks { margin-top: var(--s-4); border-top: 2px solid var(--graphite); }
+  .check {
+    display: grid;
+    align-content: start;
+    gap: 4px var(--s-4);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid rgb(20 17 13 / 0.12);
+  }
+  @media (min-width: 48rem) {
+    .check { grid-template-columns: 14rem minmax(0, 1fr); align-items: baseline; }
+  }
+  @media (min-width: 64rem) {
+    .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); }
+    .checks .check { grid-template-columns: 1fr; }
+  }
+  .check dt { color: var(--steel-600); font-size: var(--text-label); font-weight: 600; }
+  .check dd {
+    text-wrap: balance;
+    font-weight: 600;
+    font-size: var(--text-lead);
+    line-height: 1.3;
+    max-width: 20.7em;
+  }
+  /* An address is read, not displayed: never split at "FM-9A". */
+  .check address { font-style: normal; line-height: 1.35; }
+  .check-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
+    margin-top: var(--s-1);
+    font-size: var(--text-label);
+    font-weight: 600;
+  }
+  .check-actions a, .find-us a, .check dd > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--graphite);
+    text-underline-offset: 0.2em;
+    transition: opacity var(--dur-press) var(--ease-out);
+  }
+  .check-actions a:active { opacity: 0.6; }
+  .check.unconfirmed dd { color: var(--steel-600); }
+  .find-us { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 </style>

@@ -1,16 +1,19 @@
 ---
 /**
- * One icon set, one style: 24px grid, 1.75 stroke, round joins, currentColor.
- * Decorative by default (aria-hidden); the button or link carries the label.
+ * One icon set, one style: 24px grid, 1.75 stroke, round caps and joins,
+ * currentColor, shown at 20 or 24px. Decorative (aria-hidden); the control
+ * around it carries the label.
  */
 interface Props {
-  name: "chat" | "phone" | "mail" | "pin" | "arrow-right" | "menu" | "close";
-  size?: number;
+  name: "chat" | "phone" | "mail" | "pin" | "arrow-right" | "menu" | "close" | "check" | "alert" | "search" | "quote";
+  size?: 20 | 24;
+  class?: string;
 }
-const { name, size = 20 } = Astro.props;
+const { name, size = 20, class: className } = Astro.props;
 ---
 
 <svg
+  class={className}
   width={size}
   height={size}
   viewBox="0 0 24 24"
@@ -29,8 +32,16 @@ const { name, size = 20 } = Astro.props;
     )
   }
   {name === "mail" && <path d="M4 6h16v12H4Z M4.5 6.5 12 12l7.5-5.5" />}
-  {name === "pin" && <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z M12 12.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />}
+  {
+    name === "pin" && (
+      <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z M12 12.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />
+    )
+  }
   {name === "arrow-right" && <path d="M5 12h14 M13 6l6 6-6 6" />}
   {name === "menu" && <path d="M4 7h16 M4 12h16 M4 17h16" />}
   {name === "close" && <path d="M6 6l12 12 M18 6 6 18" />}
+  {name === "check" && <path d="M5 12.5 10 17.5 19 7" />}
+  {name === "search" && <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z M15.3 15.3 20 20" />}
+  {name === "quote" && <path d="M7 3.5h7l4 4v13H7Z M14 3.5v4h4 M10 12h5 M10 15.5h5" />}
+  {name === "alert" && <path d="M12 8v5 M12 16.5v.01 M12 3.5 21 19.5H3Z" />}
 </svg>

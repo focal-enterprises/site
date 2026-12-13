@@ -1,0 +1,45 @@
+---
+/** Guide: which electrode for MS plate (plan). General practice only; no stock or brand claims. */
+import Base from "../../../layouts/Base.astro";
+import ContactActions from "../../../components/ContactActions.astro";
+import "../../../styles/prose.css";
+const page = "Electrode guide";
+---
+
+<Base
+  title="E6013 vs E7018: which electrode for MS plate"
+  description="E6013 or E7018 for mild steel plate: what each electrode is for, how they differ, how to store low-hydrogen rods, and which to choose for structural work."
+  pageName={page}
+  crumbs={[{ name: "Electrode guide", path: "/guides/welding-electrode-selection/" }]}
+>
+  <section class="section prose-page">
+    <div class="container prose">
+      <h1 class="display">E6013 or E7018 for MS plate?</h1>
+      <p class="lead">Both weld mild steel. The difference is the coating, and that decides where each one belongs.</p>
+      <section class="table-wrap" tabindex="0" aria-label="Electrode comparison">
+        <table>
+          <thead><tr><th scope="col"><span class="visually-hidden">Property</span></th><th scope="col">E6013</th><th scope="col">E7018</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Coating</th><td>Rutile</td><td>Basic, low hydrogen</td></tr>
+            <tr><th scope="row">Arc</th><td>Soft and easy to strike</td><td>Needs a steadier hand</td></tr>
+            <tr><th scope="row">Finish</th><td>Smooth bead, slag lifts easily</td><td>Strong, crack-resistant weld</td></tr>
+            <tr><th scope="row">Best for</th><td>Light fabrication, sheet, gates, general repair</td><td>Structural work, thick plate, joints under load</td></tr>
+            <tr><th scope="row">Storage</th><td>Keep dry</td><td>Keep sealed; bake damp rods as the maker directs</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <h2>How to choose</h2>
+      <ul>
+        <li>For thin MS sheet and light work where looks matter, E6013 is the usual choice.</li>
+        <li>For beams, columns, thick plate to IS 2062 and anything that carries load, use E7018.</li>
+        <li>If a drawing or a client names an electrode class, follow it.</li>
+      </ul>
+      <p>Moisture in a low-hydrogen coating can cause cracking, so E7018 must be stored dry and used from a sealed packet or a holding oven.</p>
+      <h2>Ask us</h2>
+      <p>Send the plate thickness and the job on WhatsApp, and we suggest the electrode and size we have in stock.</p>
+      <div class="guide-actions"><ContactActions page={page} /></div>
+    </div>
+  </section>
+</Base>
+
+<style>.guide-actions { margin-top: var(--s-3); }</style>

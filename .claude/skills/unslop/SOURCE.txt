@@ -1,0 +1,2 @@
+3e8d27c9469ea62fd28fff3a03a9c76f47e3d174 2026-12-11
+Source: https://github.com/heydamir/unslop (CC BY 4.0, by Damir Sokolovsky @heydamir)

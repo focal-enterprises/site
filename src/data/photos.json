@@ -1,0 +1,138 @@
+{
+  "hero": {
+    "width": 2400,
+    "height": 1441,
+    "placeholder": "#686968",
+    "alt": "Stacks of steel plate in an open stockyard",
+    "credit": {
+      "photographer": "Neil Theasby",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "url": "https://commons.wikimedia.org/wiki/File:Industrial_steel_plates_stacked_near_Thurcroft_-_geograph.org.uk_-_3226350.jpg"
+    }
+  },
+  "steel": {
+    "width": 2400,
+    "height": 1600,
+    "placeholder": "#2f393d",
+    "alt": "Bundles of steel bars and sections in a store, lit by shafts of sunlight"
+  },
+  "tools": {
+    "width": 1280,
+    "height": 864,
+    "placeholder": "#2a2e33",
+    "alt": "A face mill fitted with carbide inserts"
+  },
+  "godown": {
+    "width": 2400,
+    "height": 1600,
+    "placeholder": "#4d5152",
+    "alt": "A long steel store with an overhead crane above the racks"
+  },
+  "mtc": {
+    "width": 1620,
+    "height": 1060,
+    "placeholder": "#3d3830",
+    "alt": "Paint-marked ends of steel sections in a stockyard"
+  },
+  "cut": {
+    "width": 2400,
+    "height": 1600,
+    "placeholder": "#2e2221",
+    "alt": "A cutting torch going through thick steel plate, sparks flying"
+  },
+  "reg-beams": {
+    "width": 896,
+    "height": 1340,
+    "placeholder": "#625a57",
+    "alt": "Ends of galvanised I-beams stacked in a store"
+  },
+  "reg-channels": {
+    "width": 1568,
+    "height": 729,
+    "placeholder": "#6f665b",
+    "alt": "Stacks of C channels bundled in a stockyard"
+  },
+  "reg-rails": {
+    "width": 1299,
+    "height": 924,
+    "placeholder": "#0f121e",
+    "alt": "Ends of steel rail sections piled together"
+  },
+  "reg-rounds": {
+    "width": 1341,
+    "height": 896,
+    "placeholder": "#495061",
+    "alt": "Stacked coils of steel wire rod in sunlight"
+  },
+  "tools-welding": {
+    "width": 1341,
+    "height": 896,
+    "placeholder": "#2e373a",
+    "alt": "Welding electrodes laid on a workbench"
+  },
+  "tools-measuring": {
+    "width": 1341,
+    "height": 896,
+    "placeholder": "#5f5650",
+    "alt": "A digital micrometer clamped on a steel section"
+  },
+  "tools-oils": {
+    "width": 839,
+    "height": 665,
+    "placeholder": "#523f44",
+    "alt": "A red oil can on a workshop bench"
+  },
+  "reg-coils": {
+    "width": 600,
+    "height": 725,
+    "placeholder": "#4b6076",
+    "alt": "Steel coils on a factory floor"
+  },
+  "hero-yard": {
+    "width": 1189,
+    "height": 645,
+    "placeholder": "#21272c",
+    "alt": "Stacks of steel in shafts of light in a steel warehouse"
+  },
+  "ai-hero-godown": {
+    "width": 2432,
+    "height": 1368,
+    "placeholder": "#504134",
+    "alt": "Stacked steel plates, beams and hollow sections in a tin-shed godown with an overhead crane",
+    "ai": true,
+    "note": "AI placeholder (Gemini), replace with the owner’s photo before launch"
+  },
+  "ai-oils": {
+    "width": 2112,
+    "height": 1584,
+    "placeholder": "#6c6964",
+    "alt": "Lubricant pails, an oil drum, an oil can and a funnel on a workshop floor",
+    "ai": true,
+    "note": "AI placeholder (Gemini), replace with the owner’s photo before launch"
+  },
+  "ai-cutting": {
+    "width": 2112,
+    "height": 1584,
+    "placeholder": "#72706e",
+    "alt": "A row of HSS drill bits, two end mills and carbide inserts on a steel bench",
+    "ai": true,
+    "note": "AI placeholder (Gemini), replace with the owner’s photo before launch"
+  },
+  "ai-welding": {
+    "width": 2112,
+    "height": 1584,
+    "placeholder": "#625a54",
+    "alt": "Welding electrodes spilling from a carton, a chipping hammer and a leather glove on a steel bench",
+    "ai": true,
+    "note": "AI placeholder (Gemini), replace with the owner’s photo before launch"
+  },
+  "ai-measuring": {
+    "width": 2112,
+    "height": 1584,
+    "placeholder": "#6f6d6a",
+    "alt": "A steel rule, a vernier caliper, a spirit level and a measuring tape on a chalk-marked steel plate",
+    "ai": true,
+    "note": "AI placeholder (Gemini), replace with the owner’s photo before launch"
+  }
+}

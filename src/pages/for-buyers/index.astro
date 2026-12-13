@@ -1,0 +1,62 @@
+---
+/** For buyers and procurement teams: how an order runs, the papers that come with it, and the firm's checkable facts. Confirmed facts only. */
+import Base from "../../layouts/Base.astro";
+import HubHero from "../../components/HubHero.astro";
+import ContactActions from "../../components/ContactActions.astro";
+import { Image } from "astro:assets";
+import mtc from "../../assets/photos/sample-mtc.jpg";
+import { business } from "../../lib/business";
+import "../../styles/prose.css";
+const page = "For buyers";
+const steps = [
+  ["Send your list", "On WhatsApp or the quote form: item, grade, size, quantity and delivery place."],
+  ["We check stock and reply", "We confirm what is in stock and send today’s rate."],
+  ["You confirm the order", "Send your purchase order, or confirm on WhatsApp."],
+  ["Dispatch with papers", "The material leaves with the mill test certificate and a GST invoice."],
+];
+---
+
+<Base
+  title="Buying steel from Focal Enterprises | For buyers"
+  description="How an order with Focal Enterprises runs, from your list to dispatch, with the mill test certificate and GST invoice. Firm details for vendor registration."
+  pageName={page}
+  crumbs={[{ name: page, path: "/for-buyers/" }]}
+  overlay
+  headlineFont="display"
+>
+  <HubHero photo="mtc" title="For buyers" lead="How an order runs, what papers come with it, and the details your vendor form asks for." page={page} />
+
+  <section class="section prose-page">
+    <div class="container prose">
+      <h2>How an order runs</h2>
+      <ol class="flow">{steps.map(([t, d]) => (<li><strong>{t}</strong><span>{d}</span></li>))}</ol>
+
+      <h2>Details for your vendor form</h2>
+      <dl class="facts">
+        <div><dt>Firm<span class="visually-hidden">: </span></dt><dd>{business.name}, partnership firm<span class="visually-hidden">. </span></dd></div>
+        <div><dt>In business since<span class="visually-hidden">: </span></dt><dd>{business.foundingYear}<span class="visually-hidden">. </span></dd></div>
+        <div><dt>GSTIN<span class="visually-hidden">: </span></dt><dd translate="no">{business.gstin}<span class="visually-hidden">. </span></dd></div>
+        <div><dt>Office<span class="visually-hidden">: </span></dt><dd>{business.office.streetAddress}, {business.office.addressLocality}<span class="visually-hidden">. </span></dd></div>
+        <div><dt>Mills<span class="visually-hidden">: </span></dt><dd>Jindal Steel, SAIL, AM/NS India, Nalwa Steel &amp; Power<span class="visually-hidden">. </span></dd></div>
+      </dl>
+      <p>Need our GST certificate or other papers for registration? Ask on WhatsApp and we send them.</p>
+
+      <h2>What a mill test certificate looks like</h2>
+      <figure class="mtc-sample"><a href="/guides/mill-test-certificate/#sample"><Image src={mtc} widths={[640, 1000, 1600]} sizes="(min-width: 64rem) 46rem, 100vw" alt="A made-up sample mill test certificate for 25 mm ASTM A516 Gr 70 plate, marked SAMPLE, showing where the heat number, chemistry, tensile and impact results sit" /></a></figure>
+
+      <ContactActions page={page} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .flow { list-style: none; padding: 0; margin: var(--s-3) 0 0; display: grid; gap: 0; counter-reset: s; border-top: 2px solid var(--graphite); }
+  .flow li { counter-increment: s; display: grid; grid-template-columns: 3rem 1fr; gap: 0.25rem var(--s-2); padding-block: var(--s-3); border-bottom: 1px solid rgb(20 17 13 / 0.15); }
+  .flow li::before { content: counter(s, decimal-leading-zero); grid-row: span 2; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; color: var(--oxblood, #7a2a1d); }
+  .flow span { color: var(--steel-600); }
+  .facts { display: grid; margin: var(--s-3) 0; border-top: 2px solid var(--graphite); }
+  .facts > div { display: grid; grid-template-columns: 11rem 1fr; gap: var(--s-2); padding-block: var(--s-2); border-bottom: 1px solid rgb(20 17 13 / 0.15); }
+  .facts dt { color: var(--steel-600); } .facts dd { margin: 0; font-weight: 600; }
+  .mtc-sample { margin: var(--s-4) 0; } .mtc-sample img { width: 100%; height: auto; border: 1px solid rgb(20 17 13 / 0.2); }
+  @media (max-width: 40rem) { .facts > div { grid-template-columns: 1fr; } }
+</style>

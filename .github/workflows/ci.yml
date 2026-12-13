@@ -11,6 +11,7 @@ permissions:
 env:
   ASTRO_TELEMETRY_DISABLED: "1"
   DISABLE_TELEMETRY: "1" # modern-web-guidance
+  DO_NOT_TRACK: "1" # impeccable
 
 jobs:
   checks:
@@ -32,8 +33,18 @@ jobs:
       - name: Legacy web patterns (Google Chrome modern-web-guidance)
         run: npm run check:legacy
 
-      - name: Install Chromium for screenshots
+      - name: Install Chromium for screenshots and the rendered detector
         run: npx playwright install --with-deps chromium
+
+      - name: Impeccable slop detector on rendered pages, desktop and phone (blocking)
+        run: sh scripts/detect-rendered.sh
+
+      - name: Text contrast over photos, measured on the rendered pages (blocking)
+        run: |
+          npx wrangler dev --port 4321 --ip 127.0.0.1 > /tmp/contrast-wrangler.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+          npm run check:photo-contrast
+          kill %1 || true
 
       - name: Pages on phone and desktop (screenshots, axe, console, overflow)
         run: npx playwright test

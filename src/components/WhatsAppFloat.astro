@@ -1,0 +1,53 @@
+---
+/**
+ * Desktop WhatsApp button (phones have the bottom bar). It never moves or
+ * changes shape with scrolling (owner, reply 8; audit 12 Dec): one labelled
+ * pill that fades aside (150ms, opacity only) while the header's own WhatsApp,
+ * a page's contact row, the quote form or the footer's contact block is on
+ * screen (site.ts, base.css "step aside"). Without JavaScript it is a plain link.
+ */
+import Icon from "./Icon.astro";
+import { whatsappHref } from "../lib/business";
+interface Props {
+  page: string;
+}
+const { page } = Astro.props;
+---
+
+<!-- A landmark so screen-reader users can find it (axe "region", review 2026-12-12). -->
+<aside aria-label="WhatsApp">
+  <a class="wa-float" href={whatsappHref(page)} rel="noopener" data-wa-float data-step-aside>
+    <span class="wa-label">Send your requirement on WhatsApp</span>
+    <Icon name="chat" size={24} />
+  </a>
+</aside>
+
+<style>
+  .wa-float {
+    position: fixed;
+    right: var(--s-4);
+    bottom: var(--s-4);
+    z-index: 20;
+    display: none;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: var(--btn-h);
+    padding: 0 1rem 0 1.25rem;
+    border-radius: var(--r-pill);
+    background: var(--orange);
+    color: var(--graphite);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: 0 12px 28px -12px rgb(11 14 18 / 0.5);
+  }
+  @media (min-width: 64rem) {
+    .wa-float { display: inline-flex; }
+  }
+  @media (hover: hover) and (pointer: fine) { .wa-float:hover { background: var(--orange-press); } }
+  .wa-float:active { background: var(--orange-press); }
+  .wa-float:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 3px var(--graphite), 0 0 0 3px var(--white);
+  }
+</style>

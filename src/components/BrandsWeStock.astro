@@ -1,0 +1,81 @@
+---
+/**
+ * "Brands we stock" for one category, read from src/data/brands.json.
+ * Names as text (logos only once dealer status is confirmed). Holds its shape
+ * with a single brand: a ruled register row, the name large, its line beside it.
+ */
+import { brandsIn } from "../data/categories";
+import { showUnconfirmed } from "../lib/flags";
+
+interface Props {
+  slug: string;
+  title?: string;
+  /** "prose" on reading pages, so the page keeps one h2 size (review 2026-12-12). */
+  heading?: "display" | "prose";
+}
+const { slug, title = "Brands we stock", heading = "display" } = Astro.props;
+const list = brandsIn(slug, showUnconfirmed);
+const id = `brands-${slug}`;
+---
+
+{
+  list.length > 0 && (
+    <section class="section brands" aria-labelledby={id}>
+      <div class="container">
+        <h2 id={id} class:list={[heading === "display" ? "display" : "brands-prose-h2"]}>{title}</h2>
+        <ul class="brand-list">
+          {list.map((b) => (
+            <li class:list={{ unconfirmed: !b.confirmed }}>
+              {/* Hidden punctuation, flush against the text: search snippets and screen readers read "Name: line." instead of a run-on (review 2026-12-12). */}
+              <span class="brand-name" translate="no">{b.name}<span class="visually-hidden">:</span></span>
+              <span class="brand-line">
+                {b.line}<span class="visually-hidden">.</span>
+                {b.stock && <span class="brand-stock">We stock: {b.stock}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .brands-prose-h2 { font-size: var(--text-heading); }
+  .brand-list {
+    margin-top: var(--s-6);
+    padding: 0;
+    list-style: none;
+    border-top: 2px solid var(--graphite);
+  }
+  .brand-list li {
+    display: grid;
+    gap: 0.25rem var(--s-4);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--steel-400);
+  }
+  @media (min-width: 48rem) {
+    .brand-list li {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+  .brand-stock {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--graphite);
+    font-weight: 600;
+  }
+  /* A name in the list, so smaller than the section heading above it (audit 12 Dec):
+     Manrope 600 at the h3 step, 20 → 24px. */
+  .brand-name {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 1rem + 0.6vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .brand-line {
+    color: var(--steel-600);
+  }
+</style>

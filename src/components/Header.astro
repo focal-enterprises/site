@@ -1,93 +1,331 @@
 ---
-import { business } from "../lib/business";
-import { mainNav, liveOnly, contactLive, enquiryPath } from "../data/nav";
+/**
+ * Site header (Jakob: logo left, the ranges, WhatsApp and Enquire right). WhatsApp is an
+ * outline button here: the page's own main action is the one orange on a screen
+ * (audit 12 Dec); the floating WhatsApp button takes over once the header scrolls away.
+ * Phones: logo and a menu button; the menu is a native popover that grows from
+ * the button (scale 0.95 → 1, 180ms in, 126ms out) over a 40% stage. The
+ * menu ↔ close icon is a 200ms blur crossfade (plain opacity with reduced motion).
+ * `overlay`: sits over the page's hero photo with white type.
+ */
+import Icon from "./Icon.astro";
+import { business, whatsappHref } from "../lib/business";
+import { mainNav, liveOnly, enquiryFallback } from "../data/nav";
 
+interface Props {
+  overlay?: boolean;
+  /** Visible page name for the WhatsApp pre-fill. */
+  page?: string;
+}
+const { overlay = false, page = "Home" } = Astro.props;
 const current = Astro.url.pathname;
 const items = liveOnly(mainNav);
 ---
 
-<header class="site-header">
-  <div class="container bar">
-    <a class="brand" href="/" aria-label={`${business.name}, home`}>
+<header class:list={["site-header", "on-dark", { overlay }]}>
+  <div class="container row">
+    <a class="brand hit" href="/" aria-label={`${business.name}, home`} translate="no">
       <img src="/logo.svg" width="40" height="40" alt="" />
       <span>{business.name}</span>
     </a>
-    {
-      items.length > 0 && (
-        <nav aria-label="Main">
-          <ul>
-            {items.map((item) => (
-              <li>
-                <a
-                  href={item.path}
-                  aria-current={current.startsWith(item.path) ? "page" : undefined}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
-    {contactLive && <a class="enquire" href={enquiryPath}>Enquire</a>}
+
+    <nav class="wide" aria-label="Main">
+      <ul>
+        {
+          items.map((item) => (
+            <li>
+              <a
+                class="hit"
+                href={item.path}
+                aria-current={item.path.startsWith("/") && current.startsWith(item.path) ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="btn btn-secondary header-wa" href={whatsappHref(page)} rel="noopener"><Icon name="chat" /><span>WhatsApp us</span></a>
+      <a class="btn btn-secondary header-enquire" href={enquiryFallback} data-enquire><span>Enquire</span></a>
+    </nav>
+
+    <button class="menu-btn" type="button" popovertarget="site-menu" aria-label="Menu">
+      <Icon name="menu" size={24} class="i-menu" />
+      <Icon name="close" size={24} class="i-close" />
+    </button>
   </div>
+
+  <nav id="site-menu" class="menu on-dark" popover aria-label="Site menu">
+    <ul>
+      {
+        items.map((item) => (
+          <li>
+            <a
+              href={item.path}
+              aria-current={item.path.startsWith("/") && current.startsWith(item.path) ? "page" : undefined}
+            >
+              <span>{item.label}</span>
+              <Icon name="arrow-right" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="btn btn-primary menu-enquire" href={whatsappHref(page)} rel="noopener"><Icon name="chat" /><span>WhatsApp</span></a>
+    <a class="btn btn-secondary menu-enquire" href={enquiryFallback} data-enquire><span>Enquire</span></a>
+  </nav>
 </header>
 
 <style>
   .site-header {
-    border-bottom: 1px solid var(--rule);
-    background: var(--paper);
+    position: relative;
+    z-index: 10;
+    min-height: var(--header-h);
+    background-image: none;
   }
-  .bar {
+  .site-header.overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    background: linear-gradient(to bottom, rgb(18 23 28 / 0.66), rgb(18 23 28 / 0));
+    padding-bottom: var(--s-4);
+  }
+  .row {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
-    min-height: var(--space-8);
+    gap: var(--s-4);
+    min-height: var(--header-h);
   }
   .brand {
+    position: relative;
+    min-width: 0;
     display: inline-flex;
+    min-height: 48px; /* 48px tap target at 320px too (owner review, 2026-12-08) */
     align-items: center;
-    gap: var(--space-3);
-    font-weight: var(--weight-semibold);
-    font-size: var(--text-lg);
-    text-decoration: none;
-    letter-spacing: -0.01em;
+    gap: 0.75rem;
     margin-right: auto;
-    /* hit slop without changing the visual size */
-    padding-block: var(--space-3);
-  }
-  nav ul {
-    display: flex;
-    gap: var(--space-5);
-    list-style: none;
-    padding: 0;
-  }
-  nav a {
-    display: inline-block;
-    padding-block: var(--space-3);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: min(var(--text-lead), 5.5vw); /* at 200% text the name still fits beside the menu button */
+    letter-spacing: 0;
     text-decoration: none;
-    color: var(--ink-muted);
   }
-  nav a:hover,
-  nav a[aria-current="page"] {
-    color: var(--ink);
+  .brand img {
+    flex: none;
+    width: 40px;
+    height: 40px;
   }
-  .enquire {
-    display: inline-flex;
+  /* Audit 12 Dec (200% text): the name wraps before it pushes the menu button off screen. */
+  .brand span {
+    min-width: 0;
+    overflow-wrap: break-word;
+    line-height: 1.15;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .brand:hover span {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.3em;
+    }
+  }
+
+  /* Desktop: links and Enquire in the bar. */
+  /* The nav takes the rest of the row and its links fill from a fixed left edge, with the
+     buttons pinned right: its size never depends on how much of it has arrived, so a slow
+     connection streaming the header in moves nothing (CLS, review 2026-12-12). */
+  .wide {
+    display: none;
+    flex: 1 1 0;
+    min-width: 0;
     align-items: center;
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    border-radius: var(--radius-2);
-    background: var(--accent);
-    font-weight: var(--weight-medium);
+    gap: var(--s-4);
+  }
+  .wide ul {
+    display: flex;
+    gap: var(--s-4);
+    margin: 0 auto 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wide ul a {
+    position: relative;
+    white-space: nowrap; /* "Cutting tools" wrapped to two lines at 1280 */
+    font-weight: 500;
     text-decoration: none;
   }
-  @media (max-width: 47.99rem) {
-    /* Phones use the bottom action bar; the menu button arrives with the Home PR. */
-    nav,
-    .enquire {
+  .wide ul a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wide ul a:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.45em;
+    }
+  }
+  .wide .btn {
+    white-space: nowrap;
+  }
+
+  /* Phones: menu button with the blur crossfade between its two icons. */
+  .menu-btn {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--hit-min);
+    height: var(--hit-min);
+    margin-right: -12px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: inherit;
+    touch-action: manipulation;
+  }
+  .menu-btn :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--dur-icon) var(--ease-out),
+      filter var(--dur-icon) var(--ease-out),
+      scale var(--dur-icon) var(--ease-out);
+  }
+  .menu-btn :global(.i-close) {
+    opacity: 0;
+    filter: blur(4px);
+    scale: 0.8;
+  }
+  .site-header:has(.menu:popover-open) .menu-btn :global(.i-menu) {
+    opacity: 0;
+    filter: blur(4px);
+    scale: 0.8;
+  }
+  .site-header:has(.menu:popover-open) .menu-btn :global(.i-close) {
+    opacity: 1;
+    filter: none;
+    scale: 1;
+  }
+  .menu-btn:active {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  /* The bar shows the five ranges in one line from 76rem; below that, the menu button. */
+  @media (min-width: 76rem) {
+    .brand {
+      flex: none;
+      white-space: nowrap;
+    }
+    .wide {
+      display: flex;
+    }
+    .menu-btn {
       display: none;
+    }
+  }
+
+  /*
+    The phone menu: a popover that grows from the menu button's corner.
+    In: 180ms ease-out from scale 0.95. Out: 126ms ease-in. The backdrop stages
+    the focus at 40% graphite. No bounce. Light dismiss and Esc come free.
+  */
+  .menu {
+    inset: auto;
+    top: calc(var(--header-h) - 4px);
+    right: var(--gutter);
+    left: auto;
+    width: min(22rem, calc(100vw - 2 * var(--gutter)));
+    margin: 0;
+    padding: var(--s-1);
+    border: 1px solid var(--steel-600);
+    border-radius: var(--r-lg);
+    color: var(--white);
+    transform-origin: top right;
+    opacity: 0;
+    scale: 0.95;
+    transition:
+      opacity var(--dur-pop-out) var(--ease-out),
+      scale var(--dur-pop-out) var(--ease-out),
+      overlay var(--dur-pop-out) var(--ease-out),
+      display var(--dur-pop-out) var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .menu:popover-open {
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--dur-pop-in);
+    transition-timing-function: var(--ease-out);
+  }
+  @starting-style {
+    .menu:popover-open {
+      opacity: 0;
+      scale: 0.95;
+    }
+  }
+  .menu::backdrop {
+    background: var(--stage);
+    opacity: 0;
+    transition:
+      opacity var(--dur-pop-out) var(--ease-out),
+      overlay var(--dur-pop-out) var(--ease-out),
+      display var(--dur-pop-out) var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .menu:popover-open::backdrop {
+    opacity: 1;
+    transition-duration: var(--dur-pop-in);
+  }
+  @starting-style {
+    .menu:popover-open::backdrop {
+      opacity: 0;
+    }
+  }
+  .menu ul {
+    padding: 0;
+    list-style: none;
+  }
+  /* Frequent action: press state only, no animation. */
+  .menu ul a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 var(--s-2);
+    /* Concentric with the panel: outer 12, padding 8, border 1, own 4. */
+    border-radius: 6px;
+    border-radius: --concentric(12, 8, 1, 4);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-heading);
+    text-decoration: none;
+  }
+  .menu ul a:active {
+    background: var(--graphite-raised);
+  }
+  .menu ul a[aria-current="page"] {
+    background: var(--graphite-raised);
+  }
+  .menu ul a :global(svg) {
+    color: var(--steel-400);
+  }
+  .menu-enquire {
+    width: 100%;
+    margin-top: var(--s-1);
+    border-radius: 6px;
+    border-radius: --concentric(12, 8, 1, 4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu,
+    .menu:popover-open {
+      scale: none;
+    }
+    @starting-style {
+      .menu:popover-open {
+        scale: none;
+      }
+    }
+    .menu-btn :global(svg) {
+      filter: none !important;
+      scale: none !important;
     }
   }
 </style>

@@ -1,0 +1,519 @@
+---
+/**
+ * "Ask for a size": name, phone, what you need, Send.
+ * Works without JavaScript (posts to the Worker, which answers with a page).
+ * With JavaScript: Send dips for 80ms (anticipation), the request carries an
+ * idempotency key, "Enquiry sent" holds its tick for 600ms, then the thank-you.
+ * On failure the details stay on screen and WhatsApp opens with them filled in.
+ * Postel: phones with spaces, dashes or +91; sizes as "12mm", "12 mm" or "12".
+ */
+import Icon from "./Icon.astro";
+import { business, telHref, whatsappHref } from "../lib/business";
+import { INTENTS } from "../lib/enquiry";
+
+interface Props {
+  /** Prefix for ids, so the panel and the section can both hold a form. */
+  id: string;
+  page: string;
+  /** id of the heading that names this form. */
+  labelledby?: string;
+  /** Name for the form when the heading is already the name of its container. */
+  label?: string;
+}
+const { id, page, labelledby, label } = Astro.props;
+const f = (name: string) => `${id}-${name}`;
+// The HTML `switch` attribute is newer than the typings; spread it as a plain attribute.
+const nativeSwitch = { switch: "" } as Record<string, string>;
+---
+
+<form
+  class="enquiry-form"
+  action="/api/enquiry"
+  method="post"
+  aria-labelledby={label ? undefined : labelledby}
+  aria-label={label}
+  data-enquiry-form
+  data-page={page}
+>
+  <input type="hidden" name="page" value={page} />
+  <input type="hidden" name="key" value="" data-idempotency-key />
+
+  <fieldset class="intent">
+    <legend>What is this about?</legend>
+    <div class="intent-options">
+      {
+        Object.entries(INTENTS).map(([value, text], i) => (
+          <label class="intent-option">
+            <input type="radio" name="intent" value={value} checked={i === 0} autofocus={id === "panel" && i === 0} data-intent={value} />
+            <span>{text}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for={f("need")}>What you need</label>
+    <textarea autocomplete="off"
+      id={f("need")}
+      name="need"
+      rows="3"
+      required
+      maxlength="1500"
+      aria-describedby={f("need-help")}></textarea>
+    <p class="help" id={f("need-help")}>
+      Item, size and quantity, for example <span class="data" translate="no">hydraulic oil VG&nbsp;68, 2&nbsp;barrels</span> or <span class="data" translate="no">10&nbsp;mm plate, 4&nbsp;pcs</span>
+    </p>
+    <p class="error" id={f("need-error")} hidden>
+      <Icon name="alert" />
+      <span>Please enter the size or item you need.</span>
+    </p>
+  </div>
+
+  <div class="field">
+    <label for={f("name")}>Your name</label>
+    <input id={f("name")} name="name" type="text" autocomplete="name" required maxlength="80" />
+    <p class="error" id={f("name-error")} hidden>
+      <Icon name="alert" />
+      <span>Please enter your name.</span>
+    </p>
+  </div>
+
+  <div class="field">
+    <label for={f("phone")}>Phone number</label>
+    <input
+      id={f("phone")}
+      name="phone"
+      type="tel"
+      inputmode="tel"
+      autocomplete="tel"
+      required
+      maxlength="20"
+      aria-describedby={f("phone-help")}
+    />
+    <p class="help" id={f("phone-help")}>A 10-digit mobile or a landline; spaces and +91 are fine.</p>
+    <p class="error" id={f("phone-error")} hidden>
+      <Icon name="alert" />
+      <span>Please enter a 10-digit mobile number or a landline with its STD code.</span>
+    </p>
+  </div>
+
+  <!-- Native switch semantics where supported (Safari); role="switch" elsewhere.
+       The track is drawn by us so the knob can squash and stretch. -->
+  <label class="switch">
+    <input id={f("whatsapp")} name="whatsapp" type="checkbox" {...nativeSwitch} role="switch" value="yes" checked />
+    <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    <span>This is my WhatsApp number</span>
+  </label>
+
+  <div class="field">
+    <label for={f("email")}>E-mail (optional)</label>
+    <input id={f("email")} name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" maxlength="120" aria-describedby={f("email-help")} />
+    <p class="help" id={f("email-help")}>For the quote and invoice, if you prefer e-mail.</p>
+    <p class="error" id={f("email-error")} hidden>
+      <Icon name="alert" />
+      <span>Please check the e-mail address, or leave it empty.</span>
+    </p>
+  </div>
+
+  <label class="check">
+    <input id={f("updates")} name="updates" type="checkbox" value="yes" />
+    <span>Inform me when new stock arrives (optional)</span>
+  </label>
+
+  <!-- Honeypot: people never see or fill this; bots often do. -->
+  <div class="hp" aria-hidden="true" inert>
+    <label for={f("website")}>Leave this empty</label>
+    <input id={f("website")} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <!-- Turnstile (Cloudflare, managed mode). Public site key; the secret lives in the
+       Worker secret TURNSTILE_SECRET, never in the repo. Loaded only when the form is on the page. -->
+  <div class="cf-turnstile" data-sitekey="0x4AAAAAAGllyBS4Fnhb4feO" data-action="enquiry" data-size="flexible" data-theme="light" data-appearance="interaction-only"></div>
+
+  <p class="notice">
+    We use these details only to reply to this enquiry. Ask us any time to see or delete them.
+    If you’re unhappy with how we handle them, you can complain to the Data Protection Board of India.
+  </p>
+
+  <div class="send-row">
+    <button class="btn btn-dark send" type="submit">
+      <span class="send-label"><span class="spinner" aria-hidden="true"></span>Send</span>
+      <span class="sent-label" aria-hidden="true"><Icon name="check" />Enquiry sent</span>
+    </button>
+  </div>
+
+  <div class="status" role="status" aria-live="polite" data-status></div>
+
+  <div class="thanks" data-thanks hidden tabindex="-1">
+    <p class="thanks-title">Thank you. Our sales team has received your enquiry.</p>
+    <p>We’ll reply on the number you gave. For anything urgent, call or WhatsApp us.</p>
+    <div class="thanks-actions">
+      <a class="btn btn-secondary" href={telHref(business.phones.primary)}><Icon name="phone" /><span>Call</span></a>
+      <a class="btn btn-secondary" href={whatsappHref(page)} rel="noopener"><Icon name="chat" /><span>WhatsApp</span></a>
+    </div>
+  </div>
+
+  <div class="failed" data-failed hidden tabindex="-1">
+    <p class="failed-title">The enquiry didn’t go through.</p>
+    <p>Your details are still here. Send them on WhatsApp instead, or call us.</p>
+    <div class="thanks-actions">
+      <a class="btn btn-dark" href={whatsappHref(page)} rel="noopener" data-whatsapp-fallback>
+        <Icon name="chat" /><span>Send on WhatsApp</span>
+      </a>
+      <a class="btn btn-secondary" href={telHref(business.phones.primary)}><Icon name="phone" /><span>Call</span></a>
+    </div>
+  </div>
+</form>
+
+<style>
+  .enquiry-form {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 40rem;
+  }
+  @media (min-width: 64rem) {
+    .enquiry-form {
+      gap: var(--s-4);
+    }
+  }
+  /* Intent: three segment choices, one tap each (Practic's routing idea). */
+  .intent {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .intent legend {
+    margin-bottom: 0.5rem;
+    padding: 0;
+    font-weight: 600;
+    font-size: var(--text-label);
+  }
+  .intent-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+  }
+  .intent-option {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .intent-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .intent-option span {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit-min);
+    padding: 0 var(--s-2);
+    border: 1.5px solid var(--graphite);
+    border-radius: var(--r-sm);
+    background: var(--white);
+    font-weight: 500;
+    transition: background-color var(--dur-press) var(--ease-out), color var(--dur-press) var(--ease-out);
+  }
+  .intent-option input:checked + span {
+    background: var(--graphite);
+    color: var(--white);
+  }
+  .intent-option input:focus-visible + span {
+    outline: 3px solid var(--graphite);
+    outline-offset: 2px;
+  }
+  .intent-option:active span {
+    background: var(--steel-100);
+  }
+  .field {
+    display: grid;
+    gap: 0.375rem;
+  }
+  label,
+  .switch,
+  .check {
+    font-weight: 600;
+    font-size: var(--text-label);
+  }
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  textarea {
+    width: 100%;
+    min-height: var(--btn-h);
+    padding: 0.75rem 0.875rem;
+    border: 1.5px solid var(--graphite);
+    border-radius: var(--r-sm);
+    background: var(--white);
+    color: var(--graphite);
+    font-size: var(--text-body); /* ≥16px: no zoom on focus in iOS */
+    line-height: 1.4;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 6.5rem;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--graphite);
+    outline-offset: 1px;
+  }
+  input[aria-invalid="true"],
+  textarea[aria-invalid="true"] {
+    border-width: 2.5px;
+  }
+  .help {
+    font-size: var(--text-small);
+    line-height: 1.4;
+  }
+  .help .data {
+    font-size: var(--text-caption);
+  }
+  .error {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    font-size: var(--text-label);
+    font-weight: 600;
+  }
+  /* An error line's space is reserved while hidden, so showing it never moves
+     the fields or the Send button under the buyer's thumb. */
+  .error {
+    min-height: 1.4em;
+  }
+  .error[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+
+  /* WhatsApp switch. Squash and stretch: the knob stretches while it travels. */
+  .switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--hit-min);
+    justify-self: start;
+    cursor: pointer;
+  }
+  .switch input,
+  .check input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .track {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    border: 1.5px solid var(--graphite);
+    border-radius: 14px;
+    background: var(--white);
+    transition: background-color var(--dur-icon) var(--ease-out);
+  }
+  .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    border-radius: 10px;
+    background: var(--graphite);
+    transform-origin: left center;
+    transition:
+      translate var(--dur-icon) var(--ease-in-out),
+      scale var(--dur-icon) var(--ease-in-out),
+      background-color var(--dur-icon) var(--ease-out);
+  }
+  /* Unslop: a tiny press, no squash. */
+  .switch:active .knob {
+    scale: 0.97;
+  }
+  .switch input:checked + .track {
+    background: var(--graphite);
+  }
+  .switch input:checked + .track .knob {
+    translate: 20px 0;
+    background: var(--orange);
+  }
+  .switch:active input:checked + .track .knob {
+    translate: 20px 0;
+    transform-origin: right center;
+  }
+  @media (forced-colors: active) {
+    .track,
+    .check::before {
+      border-color: CanvasText;
+    }
+    .knob {
+      background: CanvasText;
+    }
+  }
+  .switch input:focus-visible + .track {
+    outline: 3px solid var(--graphite);
+    outline-offset: 2px;
+  }
+
+  .check {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+    min-height: var(--hit-min);
+    justify-self: start;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .check::before {
+    content: "";
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--graphite);
+    border-radius: var(--r-xs);
+    background: var(--white) no-repeat center / 18px;
+  }
+  .check:has(input:checked)::before {
+    background-color: var(--graphite);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E");
+  }
+  .check:has(input:focus-visible)::before {
+    outline: 3px solid var(--graphite);
+    outline-offset: 2px;
+  }
+
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .notice {
+    font-size: var(--text-small);
+    line-height: 1.45;
+    max-width: 31.7em;
+  }
+
+  /* Send. Anticipation: a 2px dip before the request leaves (80ms, ease-in). */
+  .send {
+    min-width: 11rem;
+    display: inline-grid;
+  }
+  .send > span {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: opacity var(--dur-icon) var(--ease-out);
+  }
+  .sent-label {
+    opacity: 0;
+  }
+  .enquiry-form[data-state="anticipate"] .send {
+    transform: translateY(2px) scale(0.98);
+    transition-duration: var(--dur-anticipate);
+    transition-timing-function: var(--ease-in);
+  }
+  .enquiry-form[data-state="sending"] .send {
+    cursor: progress;
+  }
+  .enquiry-form[data-state="sending"] .send-label {
+    opacity: 0.6;
+  }
+  .enquiry-form[data-state="sent"] .send-label {
+    opacity: 0;
+  }
+  .enquiry-form[data-state="sent"] .sent-label {
+    opacity: 1;
+  }
+  /* The live region stays in the accessibility tree (never display:none), so
+     "Sending…" and "Enquiry sent" are announced. Visually the button says it. */
+  .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .spinner {
+    display: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+  }
+  .enquiry-form[data-state="sending"] .spinner {
+    display: inline-block;
+    animation: spin 700ms linear infinite; /* a spinner is the one place linear is right */
+  }
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .enquiry-form[data-state="sending"] .spinner {
+      animation: none;
+      border-right-color: currentColor;
+      opacity: 0.6;
+    }
+  }
+  .thanks,
+  .failed {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .thanks[hidden],
+  .failed[hidden] {
+    display: none;
+  }
+  .thanks-title,
+  .failed-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-heading);
+    line-height: 1.05;
+  }
+  .thanks-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  /* After sending, the thank-you takes the form's place without changing its
+     height (script pins min-height), so nothing below the form jumps. */
+  .enquiry-form[data-state="done"] > :not([data-thanks]) {
+    display: none;
+  }
+  .enquiry-form[data-state="done"] {
+    align-content: start;
+  }
+  /* In the panel on a small phone, Send stays reachable at the bottom. */
+  :global(#enquiry-panel) .send-row {
+    position: sticky;
+    bottom: 0;
+    margin-inline: calc(-1 * var(--s-3));
+    padding: 0.75rem var(--s-3) calc(var(--s-2) + env(safe-area-inset-bottom));
+    background: var(--orange);
+  }
+  :global(#enquiry-panel) .send {
+    width: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .enquiry-form[data-state="anticipate"] .send {
+      transform: none;
+    }
+    .switch:active .knob {
+      scale: none;
+    }
+  }
+</style>

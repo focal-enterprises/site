@@ -1,0 +1,60 @@
+---
+/**
+ * Search results: Pagefind's static index, read in the browser (owner, 2026-12-08).
+ * The hero box and "Look up a size or grade" both land here. Without JavaScript
+ * it offers the two category hubs, so nothing is a dead end. noindex.
+ */
+import Base from "../../layouts/Base.astro";
+import HeroSearch from "../../components/HeroSearch.astro";
+---
+
+<Base
+  title="Search | Focal Enterprises"
+  description="Search Focal Enterprises' steel and tools by grade, standard, size and product type. Anything not listed here is one enquiry away from our sales team."
+  pageName="Search"
+  noindex
+>
+  <section class="section container results-page">
+    <h1 class="display">Search</h1>
+    <div class="search-wrap" data-search-page-wrap>
+      <HeroSearch id="page-q" tone="light" page />
+    </div>
+    <h2 class="all">Or browse</h2>
+    <ul class="all-list">
+      <li><a href="/steel/">Steel</a><span class="muted">plates, beams, angles, channels, hollow sections and more</span></li>
+      <li><a href="/tools/">Tools and consumables</a><span class="muted">cutting, measuring, welding, oils</span></li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .results-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-top: calc(var(--section) + var(--s-2));
+  }
+  .all {
+    font-size: var(--text-heading);
+    margin-top: var(--s-6);
+  }
+  .all-list {
+    padding: 0;
+    list-style: none;
+    border-top: 2px solid var(--graphite);
+  }
+  .all-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-2);
+    align-items: center;
+    padding-block: 0.25rem;
+    border-bottom: 1px solid var(--steel-400);
+  }
+  .all-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit-min);
+    font-weight: 600;
+  }
+</style>

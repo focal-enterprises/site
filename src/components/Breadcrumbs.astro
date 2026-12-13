@@ -29,19 +29,30 @@ const { crumbs } = Astro.props;
   .crumbs ol {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    align-items: baseline;
+    gap: var(--s-1);
     list-style: none;
     padding: 0;
-    font-size: var(--text-sm);
-    color: var(--ink-muted);
+    font-size: var(--text-label);
+    color: var(--steel-600);
   }
   .crumbs li + li::before {
     content: "/";
-    margin-right: var(--space-2);
-    color: var(--rule);
+    margin-right: var(--s-1);
+    color: var(--steel-400);
+  }
+  .crumbs li {
+    font-size: inherit;
+    line-height: 1.4;
   }
   .crumbs a {
-    display: inline-block;
-    padding-block: var(--space-2);
+    position: relative;
+    padding-block: var(--s-1);
+  }
+  /* Hit slop: 44px+ tall target around a one-line link. */
+  .crumbs a::after {
+    content: "";
+    position: absolute;
+    inset: -10px -8px;
   }
 </style>

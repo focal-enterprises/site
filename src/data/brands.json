@@ -1,0 +1,85 @@
+{
+  "$comment": "Brands and mills we stock. One line per brand; pages read this file, so adding a brand needs no page or design change. category = a slug from src/data/categories.ts. logo: true only once the owner confirms dealer status (otherwise the name shows as text). confirmed: false keeps a line out of production. Source: the owner's list, 2026-12-07 (replaces the flyer's brand list). stock = one short line, \"what we stock from them\", from the owner; empty until he says (Practic idea, 2026-12-08).",
+  "brands": [
+    {
+      "name": "SAIL",
+      "category": "steel",
+      "line": "Steel Authority of India: plate and structural steel",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    },
+    {
+      "name": "Jindal Steel",
+      "category": "steel",
+      "line": "Plate, boiler plate and structural steel",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    },
+    {
+      "name": "AM/NS India",
+      "category": "steel",
+      "line": "ArcelorMittal Nippon Steel India: plate and coil",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    },
+    {
+      "name": "Nalwa Steel & Power",
+      "category": "steel",
+      "line": "Steel mill",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    },
+    {
+      "name": "Addison",
+      "category": "cutting-tools",
+      "line": "Cutting tools, from Addison & Co., Chennai",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    },
+    {
+      "name": "Ojasvi",
+      "category": "cutting-tools",
+      "line": "Cutting tools",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    },
+    {
+      "name": "Freemans",
+      "category": "measuring-tools",
+      "line": "Measuring instruments",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    },
+    {
+      "name": "Savsol",
+      "category": "oils-lubricants",
+      "line": "Lubricants, from Savita Oil Technologies",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    },
+    {
+      "name": "HP Lubricants",
+      "category": "oils-lubricants",
+      "line": "Gear and industrial oils, from Hindustan Petroleum",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    },
+    {
+      "name": "Sunmig",
+      "category": "welding-consumables",
+      "line": "Welding consumables",
+      "logo": false,
+      "confirmed": true,
+      "stock": ""
+    }
+  ]
+}

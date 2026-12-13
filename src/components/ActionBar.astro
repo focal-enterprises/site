@@ -1,4 +1,10 @@
 ---
+/**
+ * Phone action bar: WhatsApp, Call, Enquire in the thumb zone, above the safe area.
+ * It fades aside (150ms, no movement) while the page's own contact row, the Home
+ * composer, the footer's contact block, an open menu or a focused field is on
+ * screen (site.ts and base.css, "step aside"), so it never covers them (audit 12 Dec, A3).
+ */
 import ContactActions from "./ContactActions.astro";
 
 interface Props {
@@ -7,7 +13,7 @@ interface Props {
 const { page } = Astro.props;
 ---
 
-<section class="action-bar" aria-label="Contact">
+<section class="action-bar on-dark" aria-label="Contact" data-step-aside>
   <ContactActions page={page} variant="bar" />
 </section>
 
@@ -16,11 +22,29 @@ const { page } = Astro.props;
     position: fixed;
     inset-inline: 0;
     bottom: 0;
-    z-index: 10;
-    padding: var(--space-2) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
-    border-top: 1px solid var(--rule);
-    backdrop-filter: blur(8px);
+    z-index: 9;
+    padding: var(--s-1) var(--s-1) calc(var(--s-1) + env(safe-area-inset-bottom));
+    padding-inline: max(var(--s-1), env(safe-area-inset-left)) max(var(--s-1), env(safe-area-inset-right));
+    border-top: 1px solid var(--steel-600);
+    background-image: none;
+  }
+  /* One button height site-wide (--btn-h), the bar's included. */
+  .action-bar :global(.bar .btn.btn) {
+    min-height: var(--btn-h);
+    min-width: 0; /* large browser text: the three share the width, never past the screen */
+  }
+  /* Like an app's tab bar, the labels stop growing past the bar's width at large
+     browser text (audit 12 Dec, 200%): "WhatsApp" stays one word. */
+  .action-bar :global(.bar .btn.btn) {
+    font-size: min(var(--text-caption), 3.7vw);
+    padding-inline: 8px; /* px, so large text never squeezes the label out */
+  }
+  .action-bar :global(.bar .btn.btn > span) {
+    overflow-wrap: normal;
+  }
+  .action-bar :global(.bar .btn.btn-primary) {
+    gap: 6px;
+    font-size: min(var(--text-label), 4.2vw);
   }
   @media (min-width: 48rem) {
     .action-bar {

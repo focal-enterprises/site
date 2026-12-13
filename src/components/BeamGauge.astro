@@ -1,0 +1,395 @@
+---
+/**
+ * Beam-profile gauge: pick an ISMB size, see the I-section drawn to true
+ * proportions and the IS 808 figures. The figures are the standard, never stock;
+ * the WhatsApp ask is the stock check. Server-renders ISMB 200 (works without JS).
+ * Weight per metre is not shown: the 1989 table (24.2 kg/m for ISMB 200) and
+ * mill sheets (25.4) disagree, and steel is billed by weight. The owner confirms
+ * which table he quotes from; the gauge is live with dimensions only (user, 2026-12-08).
+ */
+import { ismb, DEFAULT_ISMB } from "../data/ismb";
+import { askHref } from "../lib/business";
+
+interface Props {
+  /** The steel family page for beams and columns, once it exists. Omit and the secondary link is not drawn. */
+  familyHref?: string;
+  page?: string;
+}
+const { familyHref, page = "Home" } = Astro.props;
+
+const VB_W = 400;
+const VB_H = 420;
+const CX = 200;
+const CY = 200;
+const K = 340 / 600; // px per mm: one scale for every size, so ISMB 600 fills the frame
+const fix1 = (n: number) => n.toFixed(1);
+
+function geometry(s: (typeof ismb)[number]) {
+  const hw = (s.b * K) / 2;
+  const top = CY - (s.h * K) / 2;
+  const bot = CY + (s.h * K) / 2;
+  const w = (s.tw * K) / 2;
+  const f = s.tf * K;
+  const d =
+    `M${CX - hw} ${top}H${CX + hw}V${top + f}H${CX + w}V${bot - f}H${CX + hw}V${bot}H${CX - hw}V${bot - f}H${CX - w}V${top + f}H${CX - hw}Z`;
+  return { d, hLineX: CX - hw - 22, bLineY: bot + 22, top, bot, hw };
+}
+
+const cur = ismb.find((s) => s.size === DEFAULT_ISMB)!;
+const g = geometry(cur);
+const href = (s: (typeof ismb)[number]) => askHref({ item: "Beams", details: `ISMB ${s.size}` }, page);
+---
+
+<section class="gauge" aria-labelledby="gauge-title" data-gauge data-k={K} data-cx={CX} data-cy={CY}>
+  <div class="gauge-inner">
+    <header class="gauge-head">
+      <h2 id="gauge-title">Beams by the section</h2>
+      <p>Select a size to see its shape and dimensions as per IS 808. Weights and stock are confirmed on enquiry.</p>
+    </header>
+
+    <div class="gauge-draw">
+      <svg viewBox={`0 0 ${VB_W} ${VB_H}`} role="img" aria-labelledby="gauge-svg-title" focusable="false">
+        <title id="gauge-svg-title" data-gauge-svg-title>
+          ISMB {cur.size} section, {cur.h} mm deep and {cur.b} mm wide, drawn to scale
+        </title>
+        <g data-gauge-shape>
+          <path data-gauge-path d={g.d}></path>
+        </g>
+        <g class="dim" data-gauge-dims>
+          <g data-gauge-hdim>
+            <line x1={g.hLineX} x2={g.hLineX} y1={g.top} y2={g.bot}></line>
+            <line x1={g.hLineX - 5} x2={g.hLineX + 5} y1={g.top} y2={g.top}></line>
+            <line x1={g.hLineX - 5} x2={g.hLineX + 5} y1={g.bot} y2={g.bot}></line>
+            <text x={g.hLineX - 9} y={CY} text-anchor="end" dominant-baseline="middle" data-gauge-hlabel>h {cur.h}</text>
+          </g>
+          <g data-gauge-bdim>
+            <line x1={CX - g.hw} x2={CX + g.hw} y1={g.bLineY} y2={g.bLineY}></line>
+            <line x1={CX - g.hw} x2={CX - g.hw} y1={g.bLineY - 5} y2={g.bLineY + 5}></line>
+            <line x1={CX + g.hw} x2={CX + g.hw} y1={g.bLineY - 5} y2={g.bLineY + 5}></line>
+            <text x={CX} y={g.bLineY + 20} text-anchor="middle" data-gauge-blabel>b {cur.b}</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="gauge-side">
+      <fieldset class="gauge-pick">
+        <legend>ISMB size</legend>
+        <div class="g-chips">
+          {
+            ismb.map((s) => (
+              <label class="g-chip">
+                <input
+                  type="radio"
+                  name="ismb-size"
+                  value={s.size}
+                  checked={s.size === DEFAULT_ISMB}
+                  data-h={s.h}
+                  data-b={s.b}
+                  data-tf={s.tf}
+                  data-tw={s.tw}
+                  data-href={href(s)}
+                />
+                <span>{s.size}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <dl class="gauge-figs" aria-live="polite">
+        <div><dt>Depth</dt><dd><span data-f="h">{cur.h}</span> mm</dd></div>
+        <div><dt>Flange width</dt><dd><span data-f="b">{cur.b}</span> mm</dd></div>
+        <div><dt>Flange thickness</dt><dd><span data-f="tf">{fix1(cur.tf)}</span> mm</dd></div>
+        <div><dt>Web thickness</dt><dd><span data-f="tw">{fix1(cur.tw)}</span> mm</dd></div>
+        <div><dt>Standard</dt><dd>IS 808</dd></div>
+      </dl>
+
+      <div class="gauge-actions">
+        <a class="btn btn-primary" href={href(cur)} data-gauge-ask target="_blank" rel="noopener">
+          <span>Ask about ISMB <span data-gauge-name>{cur.size}</span> on WhatsApp</span>
+        </a>
+        {
+          familyHref && (
+            <a class="btn g-secondary" href={familyHref}>
+              <span>See beams and columns</span>
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .gauge {
+    background: var(--navy);
+    color: var(--white);
+    padding-block: var(--section);
+  }
+  .gauge-inner {
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin-inline: auto;
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gauge-head h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    letter-spacing: -0.005em;
+  }
+  .gauge-head p {
+    margin-top: var(--s-2);
+    max-width: 28.1em;
+    color: var(--steel-100);
+    line-height: var(--leading-body-dark);
+  }
+  .gauge-draw svg {
+    display: block;
+    width: 100%;
+    max-width: 26rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  @media (max-width: 47.99rem) {
+    .gauge-draw svg {
+      max-height: 16rem; /* phones: same scale for every size, less empty frame */
+    }
+  }
+  .gauge-draw path {
+    fill: rgb(201 163 90 / 0.14);
+    stroke: var(--brass);
+    stroke-width: 2;
+    stroke-linejoin: miter;
+    vector-effect: non-scaling-stroke;
+  }
+  .dim line {
+    stroke: var(--steel-400);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .dim text {
+    fill: var(--brass);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .gauge-side {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .gauge-pick {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .gauge-pick legend {
+    padding: 0;
+    margin-bottom: var(--s-1);
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--steel-400);
+  }
+  .g-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .g-chip {
+    position: relative;
+    display: block;
+  }
+  .g-chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .g-chip span {
+    display: grid;
+    place-items: center;
+    min-width: 3.5rem;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    border: 1.5px solid rgb(142 150 160 / 0.55);
+    border-radius: var(--r-pill);
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    font-variant-numeric: tabular-nums;
+    color: var(--white);
+    transition:
+      background-color var(--dur-press) var(--ease-out),
+      border-color var(--dur-press) var(--ease-out);
+  }
+  .g-chip input:checked + span {
+    background: rgb(201 163 90 / 0.18);
+    border-color: var(--brass);
+  }
+  .g-chip input:focus-visible + span {
+    outline: 2px solid var(--orange);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) {
+    .g-chip input:not(:checked):hover + span {
+      border-color: var(--steel-100);
+    }
+  }
+  .gauge-figs {
+    margin: 0;
+    border-top: 1px solid rgb(201 163 90 / 0.5);
+  }
+  .gauge-figs > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-2);
+    padding-block: 0.7rem;
+    border-bottom: 1px solid rgb(142 150 160 / 0.3);
+  }
+  .gauge-figs dt {
+    color: var(--steel-400);
+    font-size: var(--text-label);
+  }
+  .gauge-figs dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--white);
+    text-align: right;
+  }
+  .gauge-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .gauge-actions .btn {
+    white-space: normal;
+    text-align: center;
+  }
+  .gauge-actions .g-secondary {
+    padding-inline: var(--s-3);
+    text-decoration: none;
+    background: transparent;
+    color: var(--white);
+    border-color: rgb(255 255 255 / 0.6);
+  }
+  .gauge .btn:focus-visible {
+    outline-color: var(--orange);
+  }
+  .gauge-actions .btn-primary:focus-visible {
+    outline-color: var(--white);
+  }
+  @media (hover: hover) {
+    .gauge-actions .g-secondary:hover {
+      background: rgb(255 255 255 / 0.12);
+    }
+  }
+  @media (min-width: 60rem) {
+    .gauge-inner {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: var(--s-8);
+      row-gap: var(--s-4);
+    }
+    .gauge-head {
+      grid-column: 1 / -1;
+    }
+    .gauge-draw {
+      grid-column: 1;
+      align-self: center;
+    }
+    .gauge-side {
+      grid-column: 2;
+    }
+  }
+</style>
+
+<script>
+  const found = document.querySelector<HTMLElement>("[data-gauge]");
+  if (found) {
+    const root: HTMLElement = found;
+    const K = Number(root.dataset.k);
+    const CX = Number(root.dataset.cx);
+    const CY = Number(root.dataset.cy);
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const path = $<SVGPathElement>("[data-gauge-path]");
+    const shape = $<SVGGElement>("[data-gauge-shape]");
+    const dims = $<SVGGElement>("[data-gauge-dims]");
+    const hd = $<SVGGElement>("[data-gauge-hdim]");
+    const bd = $<SVGGElement>("[data-gauge-bdim]");
+    const ask = $<HTMLAnchorElement>("[data-gauge-ask]");
+    const title = $<SVGTitleElement>("[data-gauge-svg-title]");
+    const f1 = (n: number) => n.toFixed(1);
+    let prev = { h: 200, b: 100 };
+
+    const set = (el: Element, a: Record<string, string | number>) => {
+      for (const k in a) el.setAttribute(k, String(a[k]));
+    };
+    const fig = (k: string, v: string) => {
+      root.querySelector(`[data-f="${k}"]`)!.textContent = v;
+    };
+
+    function draw(i: HTMLInputElement, byPointer: boolean) {
+      const h = +i.dataset.h!, b = +i.dataset.b!, tf = +i.dataset.tf!, tw = +i.dataset.tw!;
+      const hw = (b * K) / 2, top = CY - (h * K) / 2, bot = CY + (h * K) / 2;
+      const w = (tw * K) / 2, f = tf * K;
+      path.setAttribute(
+        "d",
+        `M${CX - hw} ${top}H${CX + hw}V${top + f}H${CX + w}V${bot - f}H${CX + hw}V${bot}H${CX - hw}V${bot - f}H${CX - w}V${top + f}H${CX - hw}Z`,
+      );
+      const x = CX - hw - 22, y = bot + 22;
+      const v = hd.querySelectorAll("line");
+      set(v[0], { x1: x, x2: x, y1: top, y2: bot });
+      set(v[1], { x1: x - 5, x2: x + 5, y1: top, y2: top });
+      set(v[2], { x1: x - 5, x2: x + 5, y1: bot, y2: bot });
+      const hl = hd.querySelector("text")!;
+      set(hl, { x: x - 9, y: CY });
+      hl.textContent = `h ${h}`;
+      const l = bd.querySelectorAll("line");
+      set(l[0], { x1: CX - hw, x2: CX + hw, y1: y, y2: y });
+      set(l[1], { x1: CX - hw, x2: CX - hw, y1: y - 5, y2: y + 5 });
+      set(l[2], { x1: CX + hw, x2: CX + hw, y1: y - 5, y2: y + 5 });
+      const bl = bd.querySelector("text")!;
+      set(bl, { y: y + 20 });
+      bl.textContent = `b ${b}`;
+      title.textContent = `ISMB ${i.value} section, ${h} mm deep and ${b} mm wide, drawn to scale`;
+      fig("h", String(h));
+      fig("b", String(b));
+      fig("tf", f1(tf));
+      fig("tw", f1(tw));
+      root.querySelector("[data-gauge-name]")!.textContent = i.value;
+      ask.href = i.dataset.href!;
+
+      // Feedback for a tap or click only: arrow keys and reduced motion redraw instantly.
+      const rich =
+        byPointer &&
+        document.documentElement.dataset.tier === "rich" &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (rich && shape.animate) {
+        // Transform and opacity only: start from the old proportions, settle on the new.
+        const t = (sx: number, sy: number) => `translate(${CX}px, ${CY}px) scale(${sx}, ${sy}) translate(${-CX}px, ${-CY}px)`;
+        const opts = { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
+        shape.style.transformBox = "view-box";
+        shape.style.transformOrigin = "0 0";
+        shape.animate([{ transform: t(prev.b / b, prev.h / h) }, { transform: t(1, 1) }], opts);
+        dims.animate([{ opacity: 0 }, { opacity: 1 }], opts);
+      }
+      prev = { h, b };
+    }
+
+    let pointer = false;
+    root.addEventListener("pointerdown", () => (pointer = true));
+    root.addEventListener("keydown", () => (pointer = false));
+    root.addEventListener("change", (e) => {
+      const i = e.target as HTMLInputElement;
+      if (i.name === "ismb-size") draw(i, pointer);
+      pointer = false;
+    });
+  }
+</script>

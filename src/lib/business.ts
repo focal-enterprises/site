@@ -1,4 +1,6 @@
 import data from "../data/business.json";
+import { askHrefFor, type AskRequest } from "./ask";
+export { askText, type AskRequest } from "./ask";
 
 export interface PostalAddress {
   streetAddress: string;
@@ -26,10 +28,15 @@ export interface Business {
   phones: { primary: string; secondary: string | null; landline: string | null };
   whatsapp: string;
   email: string;
+  /** false until the sales mailbox exists; the address is hidden everywhere until then. */
+  emailLive: boolean;
   hours: OpeningHours[] | null;
   foundingYear: number | null;
   serviceArea: string[];
   gstin: string | null;
+  legalForm?: string;
+  sameAs?: string[];
+  salesPhone?: string;
 }
 
 export const business = data as unknown as Business;
@@ -64,6 +71,16 @@ export function whatsappHref(page: string, extra?: string): string {
     .filter(Boolean)
     .join(" ");
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}
+
+/** Click-to-chat link carrying an `askText` message (src/lib/ask.ts). */
+export function askHref(req: AskRequest, page = "Home"): string {
+  return askHrefFor(business.whatsapp, req, page);
+}
+
+/** A link that lets the visitor pass the address on (to a driver, a partner): WhatsApp's own contact picker. */
+export function shareAddressHref(a: PostalAddress, name = business.name): string {
+  return `https://wa.me/?text=${encodeURIComponent(`${name}, ${formatAddress(a)}`)}`;
 }
 
 export function formatAddress(a: PostalAddress): string {

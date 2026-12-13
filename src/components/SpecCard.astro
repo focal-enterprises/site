@@ -1,0 +1,44 @@
+---
+/** Sticky spec card for product pages (round 11, review). Confirmed facts only; the
+ * WhatsApp ask carries the product name. */
+import Icon from "./Icon.astro";
+import { askHref } from "../lib/business";
+interface Props { item: string; page: string; rows: [string, string][]; stamp?: string; stampNote?: string }
+const { item, page, rows, stamp, stampNote } = Astro.props;
+---
+
+<aside class="spec" data-pagefind-ignore aria-label={`${item} at a glance`}>
+  {stamp && (<details class="stamp"><summary translate="no">{stamp}</summary><p>{stampNote}</p></details>)}
+  <p class="spec-title">{item}</p>
+  <dl class="spec-rows">
+    {rows.map(([k, v]) => (<div><dt>{k}</dt><dd translate="no">{v}</dd></div>))}
+    <div><dt>Rate</dt><dd>Today’s rate on enquiry</dd></div>
+  </dl>
+  <a class="btn btn-primary spec-wa" href={askHref({ item }, page)} rel="noopener"><Icon name="chat" /><span>Ask on WhatsApp</span></a>
+  <a class="spec-quote" href="/#enquiry" data-enquire data-prefill={`${item}: `}>Request a quote</a>
+</aside>
+
+<style>
+  .spec {
+    display: grid; gap: var(--s-2);
+    padding: var(--s-4);
+    border-radius: var(--r-lg);
+    background: var(--graphite); color: var(--white);
+  }
+  .spec-title { font-family: var(--font-display); font-weight: 800; font-size: 1.75rem; letter-spacing: -0.02em; }
+  .spec-rows { margin: 0; display: grid; }
+  .spec-rows > div { display: grid; grid-template-columns: 7rem 1fr; gap: var(--s-2); padding-block: 0.625rem; border-top: 1px solid rgb(255 255 255 / 0.14); }
+  .spec-rows dt { color: var(--steel-100); font-size: var(--text-small); }
+  .spec-rows dd { margin: 0; font-weight: 600; }
+  .spec-wa { justify-self: stretch; }
+  .spec-quote { justify-self: center; display: inline-flex; align-items: center; min-height: 44px; color: var(--white); }
+  @media (min-width: 64rem) { .spec { position: sticky; top: calc(var(--header-h) + var(--s-3)); } }
+  .stamp { justify-self: start; }
+  .stamp summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.875rem;
+    font-family: var(--font-mono); font-weight: 500; font-size: 0.9375rem; letter-spacing: 0.01em; color: var(--white);
+    border: 2px solid currentColor; border-radius: 4px; transform: rotate(-3deg); }
+  .stamp summary::-webkit-details-marker { display: none; }
+  .stamp p { margin: var(--s-2) 0 0; font-size: var(--text-small); color: var(--steel-100); max-width: 19.5em; }
+  /* Audit 12 Dec: the stamp is simply there (no load animation) and white, not
+     orange: orange marks actions only. Tap feedback: base.css. */
+</style>

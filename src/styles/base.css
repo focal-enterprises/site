@@ -1,47 +1,87 @@
-/* Fonts: self-hosted, Latin subset plus a 3 KB ₹-only file. */
+/* Fonts: self-hosted. Manrope for headings and reading, Plex Mono for codes,
+   Saira Stencil One for the hero headline only, Plex Mono for data only. */
+/* Manrope (round 6: the owner's partner chose it over Archivo/Plex Sans/Saira).
+   OFL, @fontsource-variable/manrope 5.3.2. Latin file for text; the ₹ sign comes
+   from the latin-ext file, loaded only when a ₹ appears. */
 @font-face {
-  font-family: "Plex Sans";
-  src: url("/fonts/plex-sans-latin-wght-531.woff2") format("woff2");
-  font-weight: 100 700;
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-wght-532.woff2") format("woff2");
+  font-weight: 200 800;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Plex Sans";
-  src: url("/fonts/plex-sans-rupee-wght-531.woff2") format("woff2");
-  font-weight: 100 700;
+  font-family: "Manrope";
+  src: url("/fonts/manrope-rupee-wght-532.woff2") format("woff2");
+  font-weight: 200 800;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+20B9;
+  unicode-range: U+20B9, U+0100-02BA, U+1E00-1EFF;
+}
+/* Metric-matched fallbacks so the swap does not move text. size-adjust is fitted on the site's own
+   headings, h2s and paragraphs, one line each, web font against fallback (12 Dec, Chromium): Manrope runs
+   2% wider than Arial at 400-500 and 1% narrower than Arial Bold at 600-800, so each weight band gets its
+   own face. Vertical metrics are Manrope's (ascent 1.066, descent 0.3) divided by size-adjust. */
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica"), local("Roboto");
+  font-weight: 200 500;
+  size-adjust: 102%;
+  ascent-override: 104.5%;
+  descent-override: 29.4%;
+  line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Plex Mono";
+  font-family: "Manrope Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Bold"), local("Roboto Bold");
+  font-weight: 600 800;
+  size-adjust: 99%;
+  ascent-override: 107.7%;
+  descent-override: 30.3%;
+  line-gap-override: 0%;
+}
+/* Archivo (round 13, user 2026-12-09: "not premium enough"): big headlines only,
+   wide and heavy for an industrial voice. OFL, @fontsource-variable/archivo 5.3.1. */
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-latin-wdth-531.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+/* Width-matched fallback for Archivo as the headlines use it (800, font-stretch 125%): fitted on the
+   site's own h1 texts at 129.5% of Arial Bold (12 Dec), so a hero title keeps its line breaks when the
+   font lands. Vertical metrics are Archivo's (0.878 / 0.21) divided by size-adjust. The 118% wordmark is
+   a few % narrower than this; it is one short line. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Bold"), local("Roboto Bold");
+  font-weight: 100 900; /* a range, so no faux bold is added on top of Arial Bold */
+  size-adjust: 129.5%;
+  ascent-override: 67.8%;
+  descent-override: 16.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
   src: url("/fonts/plex-mono-latin-400-532.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "Plex Mono";
+  font-family: "IBM Plex Mono";
   src: url("/fonts/plex-mono-latin-500-532.woff2") format("woff2");
   font-weight: 500;
   font-display: swap;
 }
-/* Metric-matched fallbacks (scripts/font-fallback-metrics.py) so text doesn't
-   reflow when Plex arrives. Roboto covers Android, Arial covers desktop. */
+
+/* Metric-matched fallbacks (scripts/font-fallback-metrics.py) so text keeps
+   its space while the web fonts load. Roboto covers Android, Arial desktop. */
 @font-face {
-  font-family: "Plex Sans Fallback Roboto";
-  src: local("Roboto"), local("Roboto-Regular");
-  size-adjust: 101.05%;
-  ascent-override: 101.44%;
-  descent-override: 27.22%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Plex Sans Fallback Arial";
-  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  font-family: "IBM Plex Mono Fallback";
+  src: local("Roboto Mono"), local("DejaVu Sans Mono"), local("Liberation Mono"), local("Courier New");
   size-adjust: 100%;
   ascent-override: 102.5%;
   descent-override: 27.5%;
@@ -61,23 +101,41 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   color-scheme: light;
-  scroll-padding-top: var(--space-8);
+  scroll-padding-top: calc(var(--header-h) + var(--s-2));
+  /* Content scrolled to by an anchor never lands under the phone bar. */
+  scroll-padding-bottom: calc(var(--action-bar-h) + env(safe-area-inset-bottom));
+  accent-color: var(--graphite);
+  /* The scrollbar's space stays when the panel opens, so nothing shifts sideways. */
+  scrollbar-gutter: stable;
+  /* Review (2026-12-08): a light track, so the reserved space never shows as a dark strip. */
+  scrollbar-color: var(--steel-600) var(--bone);
 }
 body {
   min-height: 100dvh;
   display: flex;
-  flex-direction: column; /* footer sits at the bottom on short pages */
-  background: var(--paper);
-  color: var(--ink);
+  flex-direction: column;
+  /* Graphite behind everything, so the space under the footer (kept clear of the
+     phone bar) is the footer's colour, not a white strip. Main is white. */
+  background: var(--graphite);
+  color: var(--graphite);
   font-family: var(--font-sans);
-  font-size: var(--text-md);
+  font-size: var(--text-body);
   line-height: var(--leading-body);
-  font-variant-numeric: tabular-nums; /* figures line up everywhere */
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  caret-color: var(--graphite);
+  -webkit-tap-highlight-color: transparent;
 }
 main {
   flex: 1 0 auto;
+  background: var(--white);
+  color: var(--graphite);
+}
+@media (max-width: 47.99rem) {
+  /* The fixed phone action bar never covers the end of the page. */
+  body {
+    padding-bottom: calc(var(--action-bar-h) + env(safe-area-inset-bottom));
+  }
 }
 img,
 picture,
@@ -94,36 +152,66 @@ select {
   font: inherit;
   color: inherit;
 }
+button {
+  cursor: pointer;
+}
 h1,
 h2,
-h3,
-h4 {
-  line-height: var(--leading-tight);
-  font-weight: var(--weight-semibold);
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.005em;
   text-wrap: balance;
-  letter-spacing: -0.01em;
+  /* No font-size-adjust here: `from-font` reads the first AVAILABLE face, which is the fallback while Archivo/Manrope
+     load, and it then cancels the fallback's size-adjust (measured 12 Dec: the h1 stayed 22% too narrow). */
+  /* Condensed faces close up their word spaces at display sizes; open them a touch. */
+  word-spacing: 0.08em;
 }
 p,
 li,
-dd {
+dd,
+dt,
+label {
   text-wrap: pretty;
 }
 a {
   color: inherit;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
 }
-a:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--graphite);
   outline-offset: 3px;
-  border-radius: var(--radius-1);
+}
+.on-dark :focus-visible,
+.over-photo :focus-visible,
+.hx :focus-visible,
+.hub-hero :focus-visible,
+.site-header :focus-visible,
+.site-footer :focus-visible {
+  outline-color: var(--orange);
+}
+.on-orange :focus-visible {
+  outline-color: var(--graphite);
 }
 ::selection {
-  background: var(--accent);
-  color: var(--ink);
+  background: var(--graphite);
+  color: var(--white);
+}
+.on-dark ::selection {
+  background: var(--orange);
+  color: var(--graphite);
+}
+
+/* A photo's <picture> wrapper takes no box of its own; the <img> is laid out. */
+picture:has(> .photo) {
+  display: contents;
 }
 
 /* Utilities */
@@ -134,67 +222,401 @@ a:hover {
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-.mono {
-  font-family: var(--font-mono);
-  font-size: 0.94em; /* Plex Mono runs slightly large next to Plex Sans */
 }
 .container {
   width: min(100% - 2 * var(--gutter), var(--page-max));
   margin-inline: auto;
+  /* Landscape phones with a notch: keep text clear of it. */
+  padding-inline: max(0px, env(safe-area-inset-left) - var(--gutter)) max(0px, env(safe-area-inset-right) - var(--gutter));
 }
 .prose {
   max-width: var(--measure);
 }
+/* Data only: sizes, grades, standards, codes. */
+.data {
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.display {
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: -0.01em;
+}
+.lead {
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  max-width: 28em; /* em, not ch: ch differs between the fallback and the web font, so the measure jumped when fonts landed (CLS, review 2026-12-12) */
+}
+.muted {
+  color: var(--steel-600);
+}
+.on-dark .muted {
+  color: var(--steel-400);
+}
+/* Light text on graphite: slightly more leading, tracking and weight. */
+.on-dark p,
+.on-dark li,
+.on-dark dd {
+  line-height: var(--leading-body-dark);
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+/* Section grounds. One message per section, with room. */
+.section {
+  padding-block: var(--section);
+}
+.on-dark {
+  background-color: var(--graphite);
+  color: var(--white);
+}
+.on-bone {
+  background: var(--bone);
+  color: var(--ink);
+}
+/* Warm, like the other light grounds (audit 2026-12-11: the cool steel-100 band broke the palette). */
+.on-quiet {
+  background: var(--paper);
+  color: var(--ink);
+}
+.on-orange {
+  background: var(--orange);
+  color: var(--graphite);
+}
 
 /*
-  Concentric corners. A rounded element inside a rounded, padded surface shares
-  its corner centre: inner = outer − border − padding, floored at half the outer.
-  Set --outer-r / --outer-pad / --outer-bw on the surface; children with
-  .concentric pick it up. When padding reaches ~2× the outer radius the pair no
-  longer reads as nested: add data-roomy to the surface and children fall back
-  to their own --own-r. Build-time equivalent: src/lib/radius.ts.
+  Buttons (audit 12 Dec: one height, three looks). Every button is 52px tall
+  (--btn-h), the phone bar's included; the hit area reaches 8px past the visible
+  edge (::after hit slop), never into a neighbour's (the bar's is flush).
+    .btn-primary   orange: the one main action (WhatsApp, Send).
+    .btn-secondary outline: graphite on light grounds, white on dark and photos.
+    .btn-ghost     the quiet link: underlined text, 48px tall.
+  (.btn-dark is the enquiry form's own Send, a primary on its light panel.)
+  Press state only: scale 0.97 and a darker fill, 100ms.
 */
-.surface {
-  --outer-r: var(--radius-3);
-  --outer-pad: var(--space-2);
-  --outer-bw: 1px;
-  border-radius: var(--outer-r);
-  padding: var(--outer-pad);
-  border: var(--outer-bw) solid var(--rule);
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--btn-h);
+  padding: 0 var(--s-3);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  /* Short labels stay on one line; at large text sizes a label wraps rather than
+     pushing past the screen (audit 12 Dec, 200% text). */
+  text-align: center;
+  max-width: 100%;
+  touch-action: manipulation;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-press) var(--ease-out),
+    border-color var(--dur-press) var(--ease-out);
 }
-.surface > .concentric {
-  border-radius: max(
-    calc(var(--outer-r) - var(--outer-bw) - var(--outer-pad)),
-    calc(var(--outer-r) / 2)
-  );
+.btn::after,
+.hit::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--hit-slop));
 }
-.surface[data-roomy] > .concentric {
-  border-radius: var(--own-r, var(--radius-2));
+.btn:active {
+  transform: scale(0.97);
+}
+.btn > svg {
+  flex: none;
+}
+/* Optical alignment: the label is trimmed to cap height, so it centres as caps. */
+.btn > span {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere; /* 200% browser text: a long label breaks rather than leaves the screen */
+  text-box: trim-both cap alphabetic;
+}
+.btn-primary {
+  background: var(--orange);
+  color: var(--graphite);
+}
+.btn-primary:active {
+  background: var(--orange-press);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: var(--orange-press);
+  }
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--graphite);
+  border-color: var(--graphite);
+}
+.btn-secondary:active {
+  background: rgb(18 23 28 / 0.08);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover {
+    background: rgb(18 23 28 / 0.08);
+  }
+  .on-dark .btn-secondary:hover,
+  .over-photo .btn-secondary:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .on-orange .btn-secondary:hover {
+    background: rgb(18 23 28 / 0.1);
+  }
+  .btn-dark:hover {
+    background: var(--graphite-raised);
+  }
+}
+.on-dark .btn-secondary,
+.over-photo .btn-secondary {
+  background: transparent;
+  color: var(--white);
+  border-color: rgb(255 255 255 / 0.6);
+}
+.on-dark .btn-secondary:active,
+.over-photo .btn-secondary:active {
+  background: rgb(255 255 255 / 0.12);
+}
+.on-orange .btn-secondary {
+  background: transparent;
+  color: var(--graphite);
+  border-color: var(--graphite);
+}
+.on-orange .btn-secondary:active {
+  background: rgb(18 23 28 / 0.1);
+}
+.btn-dark {
+  background: var(--graphite);
+  color: var(--white);
+}
+.btn-dark:active {
+  background: var(--graphite-raised);
+}
+.btn-ghost {
+  min-height: var(--hit-min);
+  padding-inline: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
 }
 
-/* Page-to-page: a plain crossfade, 150 ms or less, only without reduced motion. */
+/* Chips: mono, data only. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 0.625rem;
+  border: 1px solid currentColor;
+  border-radius: var(--r-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  /* Short codes stay on one line; a long name may wrap rather than widen the page. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/*
+  Concentric corners, built once.
+  inner = outer − border − padding, never below half the outer radius, easing
+  back to the element's own radius as padding grows from 1× to 2× the outer.
+  Arguments are unitless px. The same maths: src/lib/radius.ts (unit-tested).
+  Browsers without CSS @function keep the precomputed value written before it.
+*/
+@function --concentric(--outer <number>, --pad <number>, --border <number>, --own <number>) returns <length> {
+  --nested: max(var(--outer) - var(--border) - var(--pad), var(--outer) / 2);
+  --t: clamp(0, (var(--pad) - var(--outer)) / var(--outer), 1);
+  result: calc((var(--nested) * (1 - var(--t)) + var(--own) * var(--t)) * 1px);
+}
+
+/* Unconfirmed facts: visible and marked in preview builds, removed in production
+   (src/lib/flags.ts reads PUBLIC_SHOW_UNCONFIRMED; src/data/home.ts marks each fact). */
+.unconfirmed {
+  outline: 1.5px dashed var(--orange);
+  outline-offset: 4px;
+}
+.unconfirmed-note {
+  display: inline-block;
+  margin-inline-start: 0.5em;
+  padding: 0.3em 0.5em;
+  border-radius: var(--r-xs);
+  background: var(--orange);
+  color: var(--graphite);
+  font-family: var(--font-sans);
+  font-size: var(--text-note);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+/* Page to page: only named elements morph (a hub card's photo grows into its hub
+   page's header). The root is not captured, so there is no page-wide crossfade
+   on other clicks (owner, 2026-12-08). Only without reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: var(--dur-page);
+  :root {
+    view-transition-name: none;
+  }
+  ::view-transition-group(*) {
+    animation-duration: var(--dur-expand);
     animation-timing-function: var(--ease-in-out);
   }
 }
 
-/* Reduced motion: keep fades, drop movement. */
+/*
+  Reduced motion: keep fades, drop movement, scale and blur.
+  (Fixes the old rule that removed every keyframe animation, fades included.)
+*/
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
-    transition-property: opacity, color, background-color, border-color, outline-color !important;
-    animation-name: none !important;
+    transition-property: opacity, color, background-color, border-color, outline-color,
+      overlay, display !important;
   }
+  .btn:active {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --stage: rgb(18 23 28 / 0.92);
+    --scrim: rgb(18 23 28 / 0.9);
+  }
+}
+
+/* Manrope headings sit tighter than the old condensed face (round 6). */
+h1, h2, h3, .display {
+  letter-spacing: -0.02em;
+}
+
+/* Filtered-out catalogue items (FilterChips). */
+li[hidden] {
+  display: none !important;
+}
+
+/* Round 8 (user, 2026-12-08). */
+
+/* <details> open smoothly: height can animate to auto. */
+:root { interpolate-size: allow-keywords; }
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 260ms var(--ease-out), content-visibility 260ms allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+  /* An invalid field shakes once, so the error is obvious, not just red. */
+  .shake { animation: shake 320ms var(--ease-out); }
+  @keyframes shake {
+    25% { transform: translateX(-3px); }
+    50% { transform: translateX(3px); }
+    75% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+  }
+}
+
+/* Round 11 (review): long words never push past the edge. */
+h1, h2, h3, .reg-name, .family-name, .display { overflow-wrap: break-word; min-width: 0; }
+/* Tap targets: footer and nav links at least 44px tall. */
+.site-footer a, .site-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Round 11 (review: white strips and blank bands on inner pages). */
+main { background: var(--bone); }
+.prose-page { padding-top: var(--s-6); }
+
+/* Headline voice (audit 2026-12-11: lighter, an established counter, not a start-up).
+   Three weights site-wide: 400 reading, 600 labels and section headings, 800 page
+   titles only. Wide Archivo 800 is kept for h1 (the hero and page titles); h2 and h3
+   are Manrope 600, so sections step down in weight as well as size. */
+.poster-mark, .wordmark, .spec-title {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+h1, .hx-title {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+h2, h3 {
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  word-spacing: 0;
+}
+
+/* ---------- The phone bar and the desktop WhatsApp button step aside ----------
+   (audit 12 Dec, A3; site.ts sets data-aside.) A fade, never a move: 150ms opacity,
+   instant with reduced motion. Hidden while the page's own contact row, the Home
+   composer or the footer's contact block is on screen, while the menu is open, and
+   while a text field has focus (the keyboard is up). Pages with a hero contact row
+   start with them hidden when scripts run, so nothing flashes on load. */
+[data-step-aside][data-aside],
+html:has(#site-menu:popover-open) [data-step-aside],
+html:has(:is(input:not([type="radio"], [type="checkbox"], [type="hidden"]), textarea, select):focus) [data-step-aside] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (scripting: enabled) {
+  html:not([data-aside-ready]):has(.hx-actions, .hub-actions) [data-step-aside],
+  html:not([data-aside-ready]) .wa-float {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+html[data-aside-live] [data-step-aside] {
+  transition:
+    opacity var(--dur-aside) var(--ease-out),
+    visibility var(--dur-aside);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-aside-live] [data-step-aside] {
+    transition: none !important;
+  }
+}
+/* The bar's buttons sit 8px apart: their hit areas end at their edges. */
+.action-bar .btn::after {
+  inset: 0;
+}
+
+/* ---------- Tap feedback (audit 12 Dec, Doherty) ----------
+   The tap highlight is off site-wide, so every tappable that is not a .btn dims
+   while pressed: opacity 0.6, 100ms. Reduced motion keeps it (a fade). :where()
+   so a component's own transition list (which adds opacity) still wins. */
+:where(.item-ask, .spec-quote, .family-name, .job-items a, .hx-call, .crumbs a, .site-footer a:not(.btn)) {
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+:where(.item-ask, .spec-quote, .fchip, .family-name, .job-items a, .hx-call, .crumbs a, .site-footer a:not(.btn)):active {
+  opacity: 0.6;
 }

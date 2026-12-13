@@ -1,0 +1,87 @@
+---
+/** Product families from the owner's flyer, set as a register. Pages for each come later. */
+import FilterChips from "./FilterChips.astro";
+import Photo from "./Photo.astro";
+// Round 11: each family shows its steel (same stand-ins as Home; TEMP-PHOTOS.md).
+const photoOf: Record<string, "hero" | "steel" | "reg-beams" | "reg-channels" | "mtc" | "reg-coils" | "reg-rails" | "reg-rounds"> = { Plates: "hero", "Boiler plates": "steel", "Beams and columns": "reg-beams", "Angles and channels": "reg-channels", "Hollow sections": "mtc", Coils: "reg-coils", Rails: "reg-rails", "Wire rods and round bars": "reg-rounds" };
+interface Props {
+  title: string;
+  families: { name: string; detail?: string; href?: string }[];
+}
+const { title, families } = Astro.props;
+// Filter by the standard each family is supplied to (from the data, never typed in).
+const stdOf = (d?: string) => (d?.match(/IS \d+/g) ?? []).map((x) => x.replace(" ", "-"));
+const standards = [...new Set(families.flatMap((f) => stdOf(f.detail)))];
+---
+
+<section class="section families" aria-labelledby="families-title">
+  <div class="container">
+    <h2 id="families-title" class="display">{title}</h2>
+    {standards.length > 1 && (
+      <FilterChips label="Filter by standard" target="#family-list" options={standards.map((v) => ({ value: v, label: v.replace("-", " ") }))} />
+    )}
+    <ul class="family-list" id="family-list">
+      {
+        families.map((f) => (
+          <li data-tags={stdOf(f.detail).join(" ")}>
+            {photoOf[f.name] && <Photo name={photoOf[f.name]} sizes="(min-width: 48rem) 160px, 96px" alt="" class="family-thumb" />}
+            {f.href ? <a class="family-name" href={f.href}>{f.name}</a> : <span class="family-name">{f.name}</span>}
+            {f.detail && <span class="family-detail" translate="no">{f.detail}</span>}
+          </li>
+        ))
+      }
+    </ul>
+    <a class="btn btn-secondary ask" href="/#enquiry" data-enquire><span>Send an enquiry</span></a>
+  </div>
+</section>
+
+<style>
+  .family-list {
+    margin-top: var(--s-6);
+    padding: 0;
+    list-style: none;
+    border-top: 2px solid var(--graphite);
+  }
+  .family-list li {
+    display: grid;
+    gap: 0.25rem var(--s-4);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--steel-400);
+  }
+  @media (min-width: 48rem) {
+    .family-list li {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+  .family-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-title);
+    line-height: 1.05;
+  }
+  .family-detail {
+    color: var(--steel-600);
+  }
+  .ask {
+    margin-top: var(--s-6);
+  }
+  /* Round 11: photo, number, name, standard; the row lifts on hover. */
+  .family-list { counter-reset: fam; }
+  .family-list li { counter-increment: fam; position: relative; grid-template-columns: 6rem minmax(0, 1fr) !important; align-items: center !important; }
+  .family-list li > :not(:global(picture)) { grid-column: 2; }
+  .family-list li :global(picture) { grid-row: 1 / span 2; }
+  .family-list :global(.family-thumb) { width: 6rem; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); }
+  /* Unslop: a catalogue is not a sequence, so no 01-08 numbers. */
+  .family-list li::after { display: none; content: counter(fam, decimal-leading-zero); position: absolute; right: 0; top: var(--s-3); font-family: var(--font-mono); font-size: 0.8125rem; color: var(--steel-600); }
+  @media (min-width: 48rem) {
+    .family-list li { grid-template-columns: 10rem minmax(0, 1fr) !important; }
+    .family-list :global(.family-thumb) { width: 10rem; aspect-ratio: 16 / 10; }
+  }
+  .family-list a.family-name { position: static; }
+  .family-list a.family-name::before { content: ""; position: absolute; inset: 0; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .family-list li { transition: background-color 200ms var(--ease-out); }
+    .family-list li:has(a):hover { background: rgb(18 23 28 / 0.04); }
+  }
+</style>

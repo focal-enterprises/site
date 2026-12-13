@@ -1,0 +1,63 @@
+---
+/** Contact (plan Phase 1): address, phones, WhatsApp and the enquiry form, all from business.json. */
+import Base from "../../layouts/Base.astro";
+import ContactActions from "../../components/ContactActions.astro";
+import EnquiryForm from "../../components/EnquiryForm.astro";
+import { business, formatAddress, formatPhone, telHref } from "../../lib/business";
+import "../../styles/prose.css";
+const page = "Contact";
+const p = business.phones;
+// Each number with what it is for (audit 2026-12-11), from business.json.
+const useOf = (n: string) => (n === business.salesPhone ? "Sales" : n === business.whatsapp ? "Calls and WhatsApp" : "Phone");
+---
+
+<Base
+  title="Contact Focal Enterprises, industrial supplier in Bhopal"
+  description="Call, WhatsApp or send an enquiry to Focal Enterprises, Bhopal, for steel, oils, tools and consumables delivered across India. We reply the same day with rates."
+  pageName={page}
+  crumbs={[{ name: page, path: "/contact/" }]}
+>
+  <section class="section prose-page" aria-labelledby="contact-title">
+    <div class="container contact-grid">
+      <div class="prose">
+        <h1 id="contact-title" class="display">Contact us</h1>
+        <p class="lead">Send your requirement on WhatsApp for the fastest reply, or call us. We reply with today’s rate and stock.</p>
+        <div class="contact-actions"><ContactActions page={page} /></div>
+        <h2>Office</h2>
+        <address>{business.name}<br />{formatAddress(business.office)}</address>
+        <p><a class="map-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${business.name}, ${formatAddress(business.office)}`)}`} rel="noopener">Open in Google Maps</a></p>
+        {business.emailLive && (<><h2>E-mail</h2><p><a href={`mailto:${business.email}`}>{business.email}</a></p></>)}
+        {business.gstin && (<><h2>GST</h2><p>GSTIN <span translate="no">{business.gstin}</span>. <a class="map-link" href="/for-buyers/">For buyers: how an order runs and the papers that come with it</a></p></>)}
+        <h2>Phones</h2>
+        <dl class="phones">
+          <div><dt>{useOf(p.primary)}</dt><dd><a href={telHref(p.primary)}>{formatPhone(p.primary)}</a></dd></div>
+          {p.secondary && <div><dt>{useOf(p.secondary)}</dt><dd><a href={telHref(p.secondary)}>{formatPhone(p.secondary)}</a></dd></div>}
+          {p.landline && <div><dt>Office landline</dt><dd><a href={telHref(p.landline)}>{formatPhone(p.landline, "landline")}</a></dd></div>}
+        </dl>
+      </div>
+      <div class="contact-form">
+        <h2 id="contact-form-title">Send an enquiry</h2>
+        <EnquiryForm id="contact" page={page} labelledby="contact-form-title" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact-grid { display: grid; gap: var(--s-6); }
+  .contact-form h2 { margin-bottom: var(--s-3); }
+  .contact-actions { margin-top: var(--s-3); }
+  .phones { display: grid; margin-top: var(--s-2); border-top: 1px solid rgb(20 17 13 / 0.15); max-width: 32rem; }
+  .phones > div { display: grid; grid-template-columns: 11rem 1fr; gap: var(--s-2); align-items: center; border-bottom: 1px solid rgb(20 17 13 / 0.15); }
+  .phones dt { color: var(--steel-600); }
+  .phones dd { margin: 0; font-weight: 600; }
+  @media (max-width: 40rem) { .phones > div { grid-template-columns: 1fr; gap: 0; padding-top: var(--s-1); } }
+  .phones a { display: inline-flex; align-items: center; min-height: 44px; font-variant-numeric: tabular-nums; }
+  .map-link { display: inline-flex; align-items: center; min-height: 44px; }
+  address { font-style: normal; line-height: 1.6; }
+  /* Send is the standard primary action here too (audit 2026-12-11: it was black). */
+  .contact-form :global(.send) { background: var(--orange); border-color: var(--orange); color: var(--graphite); }
+  .contact-form :global(.send:active) { background: var(--orange-press); }
+  @media (hover: hover) { .contact-form :global(.send:hover) { background: var(--orange-press); } }
+  @media (min-width: 64rem) { .contact-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+</style>
