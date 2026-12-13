@@ -40,11 +40,14 @@ jobs:
         run: sh scripts/detect-rendered.sh
 
       - name: Text contrast over photos, measured on the rendered pages (blocking)
+        # Its own port, stopped by process id: `kill %1` does nothing in a
+        # non-interactive shell, which left a server on 4321 and blocked Playwright.
         run: |
-          npx wrangler dev --port 4321 --ip 127.0.0.1 > /tmp/contrast-wrangler.log 2>&1 &
-          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
-          npm run check:photo-contrast
-          kill %1 || true
+          npx wrangler dev --port 4323 --ip 127.0.0.1 > /tmp/contrast-wrangler.log 2>&1 &
+          SERVER=$!
+          trap 'kill $SERVER 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:4323/ && break; sleep 1; done
+          BASE_URL=http://127.0.0.1:4323 npm run check:photo-contrast
 
       - name: Pages on phone and desktop (screenshots, axe, console, overflow)
         run: npx playwright test
