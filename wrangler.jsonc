@@ -7,9 +7,11 @@
   "name": "focal-enterprises-website",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
-  // Production lives on the business's own domain only, behind its WAF: no
-  // *.workers.dev address and no per-version preview URLs.
-  "workers_dev": false,
+  // The site has no custom domain yet, so it is served at its *.workers.dev
+  // address: keep that on. When focalenterprises.com is attached as a Custom
+  // Domain, set "workers_dev": false so the site is reachable only behind the
+  // zone's WAF. Per-version preview URLs stay off.
+  "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./dist",
