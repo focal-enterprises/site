@@ -56,9 +56,10 @@ const radiusExamples = [
       <h2>Type</h2>
       {
         sizes.map((s) => (
-          <p class={`ts${s}`}>
-            MS plate 12 mm, IS 2062 E250 BR <code class="mono">{s}</code>
-          </p>
+          <div class="specimen">
+            <code class="mono">{s}</code>
+            <p class={`ts${s}`}>MS plate 12 mm, IS 2062 E250 BR</p>
+          </div>
         ))
       }
       <table class="figures">
@@ -138,6 +139,15 @@ const radiusExamples = [
     height: var(--space-7);
     border-radius: var(--radius-2);
     border: 1px solid var(--rule);
+  }
+  .specimen {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+  .specimen code {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
   }
   .figures {
     margin-top: var(--space-5);

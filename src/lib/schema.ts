@@ -23,7 +23,7 @@ export function businessSchema() {
     name: b.name,
     description: b.description,
     url: b.url,
-    email: b.email,
+    ...(b.emailLive && { email: b.email }),
     telephone: b.phones.primary,
     ...(telephones.length > 1 && {
       contactPoint: telephones.map((t) => ({

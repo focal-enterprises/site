@@ -18,26 +18,12 @@ const year = new Date().getFullYear();
       <p class="name">{b.name}</p>
       <address>
         <p>{formatAddress(b.office)}</p>
-        <p>
-          <a href={telHref(b.phones.primary)}>{formatPhone(b.phones.primary)}</a>
-          {
-            b.phones.secondary && (
-              <>
-                {" · "}
-                <a href={telHref(b.phones.secondary)}>{formatPhone(b.phones.secondary)}</a>
-              </>
-            )
-          }
-          {
-            b.phones.landline && (
-              <>
-                {" · "}
-                <a href={telHref(b.phones.landline)}>{formatPhone(b.phones.landline, "landline")}</a>
-              </>
-            )
-          }
-        </p>
-        <p><a href={`mailto:${b.email}`}>{b.email}</a></p>
+        <ul class="phones">
+          <li><a href={telHref(b.phones.primary)}>{formatPhone(b.phones.primary)}</a></li>
+          {b.phones.secondary && <li><a href={telHref(b.phones.secondary)}>{formatPhone(b.phones.secondary)}</a></li>}
+          {b.phones.landline && <li><a href={telHref(b.phones.landline)}>{formatPhone(b.phones.landline, "landline")}</a></li>}
+        </ul>
+        {b.emailLive && <p><a href={`mailto:${b.email}`}>{b.email}</a></p>}
       </address>
     </div>
     <ContactActions page={page} />
@@ -80,7 +66,19 @@ const year = new Date().getFullYear();
   }
   address a {
     display: inline-block;
-    padding-block: var(--space-1);
+    padding-block: var(--space-2); /* 40px+ tap rows */
+  }
+  .phones {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-5);
+  }
+  @media (max-width: 47.99rem) {
+    .phones {
+      flex-direction: column; /* stacked on phones, never a stray separator */
+    }
   }
   nav ul {
     display: flex;
@@ -103,10 +101,5 @@ const year = new Date().getFullYear();
       align-items: start;
     }
   }
-  @media (max-width: 47.99rem) {
-    /* Room for the fixed phone action bar. */
-    .site-footer {
-      padding-bottom: calc(var(--action-bar-h) + env(safe-area-inset-bottom) + var(--space-6));
-    }
-  }
+
 </style>

@@ -11,6 +11,7 @@ permissions:
 env:
   ASTRO_TELEMETRY_DISABLED: "1"
   DISABLE_TELEMETRY: "1" # modern-web-guidance
+  DO_NOT_TRACK: "1" # impeccable
 
 jobs:
   checks:
@@ -31,6 +32,10 @@ jobs:
 
       - name: Legacy web patterns (Google Chrome modern-web-guidance)
         run: npm run check:legacy
+
+      - name: Impeccable slop detector (report only until the chosen direction's tokens land)
+        continue-on-error: true
+        run: npx --yes impeccable@4.13.2 detect --github dist/
 
       - name: Install Chromium for screenshots
         run: npx playwright install --with-deps chromium

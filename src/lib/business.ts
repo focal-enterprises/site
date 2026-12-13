@@ -26,6 +26,8 @@ export interface Business {
   phones: { primary: string; secondary: string | null; landline: string | null };
   whatsapp: string;
   email: string;
+  /** false until the sales mailbox exists; the address is hidden everywhere until then. */
+  emailLive: boolean;
   hours: OpeningHours[] | null;
   foundingYear: number | null;
   serviceArea: string[];

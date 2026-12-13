@@ -79,6 +79,12 @@ body {
 main {
   flex: 1 0 auto;
 }
+@media (max-width: 47.99rem) {
+  /* The fixed phone action bar never covers the end of the page. */
+  body {
+    padding-bottom: calc(var(--action-bar-h) + env(safe-area-inset-bottom));
+  }
+}
 img,
 picture,
 svg,
