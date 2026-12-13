@@ -1,0 +1,93 @@
+---
+import { business } from "../lib/business";
+import { mainNav, liveOnly, contactLive, enquiryPath } from "../data/nav";
+
+const current = Astro.url.pathname;
+const items = liveOnly(mainNav);
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="/" aria-label={`${business.name}, home`}>
+      <img src="/logo.svg" width="40" height="40" alt="" />
+      <span>{business.name}</span>
+    </a>
+    {
+      items.length > 0 && (
+        <nav aria-label="Main">
+          <ul>
+            {items.map((item) => (
+              <li>
+                <a
+                  href={item.path}
+                  aria-current={current.startsWith(item.path) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    {contactLive && <a class="enquire" href={enquiryPath}>Enquire</a>}
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: var(--space-8);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-lg);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    margin-right: auto;
+    /* hit slop without changing the visual size */
+    padding-block: var(--space-3);
+  }
+  nav ul {
+    display: flex;
+    gap: var(--space-5);
+    list-style: none;
+    padding: 0;
+  }
+  nav a {
+    display: inline-block;
+    padding-block: var(--space-3);
+    text-decoration: none;
+    color: var(--ink-muted);
+  }
+  nav a:hover,
+  nav a[aria-current="page"] {
+    color: var(--ink);
+  }
+  .enquire {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-2);
+    background: var(--accent);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+  @media (max-width: 47.99rem) {
+    /* Phones use the bottom action bar; the menu button arrives with the Home PR. */
+    nav,
+    .enquire {
+      display: none;
+    }
+  }
+</style>

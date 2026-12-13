@@ -1,0 +1,33 @@
+---
+/**
+ * Placeholder until the Home page pull request. noindex so it can never be
+ * indexed if a preview is shared.
+ */
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Focal Enterprises, Bhopal: steel and industrial supplies"
+  description="Site in progress. Focal Enterprises, Bhopal: MS plates, structural steel, coils, hollow sections, cutting tools, welding consumables, oils and sealants."
+  pageName="home"
+  noindex
+>
+  <section class="container placeholder">
+    <h1>Focal Enterprises</h1>
+    <p class="prose">
+      Groundwork build. The home page arrives in the next pull request; see
+      <a href="/styleguide/">the style guide</a> for the tokens and components.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .placeholder {
+    padding-block: var(--space-8);
+    display: grid;
+    gap: var(--space-4);
+  }
+  h1 {
+    font-size: var(--text-3xl);
+  }
+</style>

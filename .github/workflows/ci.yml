@@ -1,0 +1,52 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  DISABLE_TELEMETRY: "1" # modern-web-guidance
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Types, contrast, build, HTML, SEO basics, internal links
+        run: npm run ci
+
+      - name: Legacy web patterns (Google Chrome modern-web-guidance)
+        run: npm run check:legacy
+
+      - name: Install Chromium for screenshots
+        run: npx playwright install --with-deps chromium
+
+      - name: Pages on phone and desktop (screenshots, axe, console, overflow)
+        run: npx playwright test
+
+      - name: Lighthouse on simulated Slow 4G, 360 px phone
+        run: npx lhci autorun
+
+      - name: Upload screenshots and Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: page-checks
+          path: |
+            screenshots/
+            .lighthouseci/
+          retention-days: 14

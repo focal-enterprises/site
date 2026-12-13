@@ -1,0 +1,27 @@
+# build
+dist/
+.astro/
+.wrangler/
+
+# dependencies
+node_modules/
+
+# checks
+test-results/
+playwright-report/
+screenshots/
+.lighthouseci/
+
+# secrets: never commit. Use `wrangler secret put` for production.
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# OS / editor
+.DS_Store
+*.log
+
+# Python
+__pycache__/

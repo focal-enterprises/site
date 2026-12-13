@@ -1,0 +1,115 @@
+---
+import "../styles/tokens.css";
+import "../styles/base.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import ActionBar from "../components/ActionBar.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { business } from "../lib/business";
+import { businessSchema, type Crumb } from "../lib/schema";
+
+interface Props {
+  /** ≤ 60 characters, unique per page. */
+  title: string;
+  /** 150–160 characters, unique per page. */
+  description: string;
+  /** Visible page name, used in breadcrumbs and the WhatsApp pre-fill. */
+  pageName: string;
+  /** Breadcrumb trail below Home; omit on the home page. */
+  crumbs?: Crumb[];
+  noindex?: boolean;
+  /** Absolute path of a 1200×630 Open Graph image, e.g. "/og/ms-plates.png". */
+  ogImage?: string;
+}
+
+const { title, description, pageName, crumbs, noindex = false, ogImage } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+const beaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+const trail: Crumb[] | undefined = crumbs && [{ name: "Home", path: "/" }, ...crumbs];
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f7f5f1" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/logo.svg" as="image" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="preload"
+      href="/fonts/plex-sans-latin-wght-531.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {ogImageUrl && <meta property="og:image:width" content="1200" />}
+    {ogImageUrl && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={ogImageUrl ? "summary_large_image" : "summary"} />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(businessSchema())} />
+
+    {
+      beaconToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: beaconToken })}
+        />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    {
+      trail && (
+        <div class="container crumb-row">
+          <Breadcrumbs crumbs={trail} />
+        </div>
+      )
+    }
+    <main id="main">
+      <slot />
+    </main>
+    <Footer page={pageName} />
+    <ActionBar page={pageName} />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: var(--space-4);
+    top: -100px;
+    padding: var(--space-3) var(--space-4);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius-2);
+    z-index: 20;
+  }
+  .skip:focus {
+    top: var(--space-4);
+  }
+  .crumb-row {
+    padding-top: var(--space-3);
+  }
+</style>

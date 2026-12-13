@@ -1,0 +1,112 @@
+---
+import ContactActions from "./ContactActions.astro";
+import { business, formatAddress, formatPhone, telHref } from "../lib/business";
+import { footerNav, liveOnly } from "../data/nav";
+
+interface Props {
+  page: string;
+}
+const { page } = Astro.props;
+const b = business;
+const links = liveOnly(footerNav);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container grid">
+    <div>
+      <p class="name">{b.name}</p>
+      <address>
+        <p>{formatAddress(b.office)}</p>
+        <p>
+          <a href={telHref(b.phones.primary)}>{formatPhone(b.phones.primary)}</a>
+          {
+            b.phones.secondary && (
+              <>
+                {" · "}
+                <a href={telHref(b.phones.secondary)}>{formatPhone(b.phones.secondary)}</a>
+              </>
+            )
+          }
+          {
+            b.phones.landline && (
+              <>
+                {" · "}
+                <a href={telHref(b.phones.landline)}>{formatPhone(b.phones.landline, "landline")}</a>
+              </>
+            )
+          }
+        </p>
+        <p><a href={`mailto:${b.email}`}>{b.email}</a></p>
+      </address>
+    </div>
+    <ContactActions page={page} />
+    {
+      links.length > 0 && (
+        <nav aria-label="Footer">
+          <ul>
+            {links.map((l) => (
+              <li>
+                <a href={l.path}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    <p class="small">© {year} {b.name}, Bhopal</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-9);
+    padding-block: var(--space-7);
+    border-top: 1px solid var(--rule);
+    background: var(--panel);
+    font-size: var(--text-sm);
+  }
+  .grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .name {
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-md);
+  }
+  address {
+    font-style: normal;
+    color: var(--ink-muted);
+  }
+  address a {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    list-style: none;
+    padding: 0;
+  }
+  nav a {
+    display: inline-block;
+    padding-block: var(--space-2);
+  }
+  .small {
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+  }
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: 1fr auto;
+      align-items: start;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    /* Room for the fixed phone action bar. */
+    .site-footer {
+      padding-bottom: calc(var(--action-bar-h) + env(safe-area-inset-bottom) + var(--space-6));
+    }
+  }
+</style>

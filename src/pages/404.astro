@@ -1,0 +1,55 @@
+---
+import Base from "../layouts/Base.astro";
+import { mainNav, liveOnly } from "../data/nav";
+
+const hubs = liveOnly(mainNav).filter((n) => n.path === "/steel/" || n.path === "/tools/");
+---
+
+<Base
+  title="Page not found | Focal Enterprises"
+  description="The page you asked for isn't here. Go to the Focal Enterprises home page, or call or WhatsApp us for steel plates, structural steel and industrial supplies."
+  pageName="page not found"
+  noindex
+>
+  <section class="container not-found">
+    <p class="code mono">404</p>
+    <h1>Page not found</h1>
+    <p class="prose">The link may be old, or the address mistyped.</p>
+    <ul class="links">
+      <li><a href="/">Home page</a></li>
+      {
+        hubs.map((h) => (
+          <li>
+            <a href={h.path}>{h.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    padding-block: var(--space-8);
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+  .code {
+    color: var(--ink-muted);
+  }
+  h1 {
+    font-size: var(--text-3xl);
+  }
+  .links {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+  }
+  .links a {
+    display: inline-block;
+    padding-block: var(--space-3);
+  }
+</style>

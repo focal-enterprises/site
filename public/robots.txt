@@ -1,0 +1,7 @@
+# Every crawler is welcome, search and AI alike (training crawlers included,
+# by the owner's decision). Keep Cloudflare's AI Crawler and Agent access
+# policies on "Allow" so nothing is added in front of this file.
+User-agent: *
+Allow: /
+
+Sitemap: https://www.focalenterprises.com/sitemap-index.xml

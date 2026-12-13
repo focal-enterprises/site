@@ -1,0 +1,69 @@
+/*
+  Design tokens: the only place colours, type, spacing, radii and motion are set.
+  Contrast pairs are checked by scripts/check-contrast.mjs (WCAG AA) in CI.
+*/
+:root {
+  /* Colour: graphite on warm off-white, steel-grey panels, one orange accent. */
+  --ink: #1b1f23;
+  --ink-muted: #4d535a;
+  --paper: #f7f5f1;
+  --panel: #ecebe6;
+  --panel-strong: #dedcd5;
+  --rule: #cdcac2;
+  --accent: #f08a1c; /* brand orange from the flyer: button fills, with --ink text */
+  --accent-strong: #e07708; /* pressed / hover fill */
+  --accent-text: #9c4a00; /* orange used as text or icon on --paper */
+  --focus: #1b1f23;
+
+  /* Type */
+  --font-sans: "Plex Sans", "Plex Sans Fallback Roboto", "Plex Sans Fallback Arial", sans-serif;
+  --font-mono: "Plex Mono", ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
+  --text-xs: 0.8125rem; /* 13px: captions, never body text */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-md: 1.0625rem; /* 17px: body */
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
+  --text-3xl: clamp(2.125rem, 1.5rem + 3vw, 3.25rem);
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-body: 1.55;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Space: 4px steps */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --measure: 68ch;
+  --page-max: 72rem;
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2rem);
+
+  /* Radii: small and plain (no squircles). Nested radii: see .surface below. */
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --radius-3: 12px;
+
+  /* Touch: Fitts's law. Visible buttons ≥ 48px; small links get invisible hit slop. */
+  --hit-min: 48px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-press: 100ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --dur-page: 140ms; /* page crossfade: 150 ms or less */
+  --stagger: 50ms;
+
+  /* Phone action bar height, used to pad the page bottom. */
+  --action-bar-h: 64px;
+}

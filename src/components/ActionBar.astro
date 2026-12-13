@@ -1,0 +1,30 @@
+---
+import ContactActions from "./ContactActions.astro";
+
+interface Props {
+  page: string;
+}
+const { page } = Astro.props;
+---
+
+<section class="action-bar" aria-label="Contact">
+  <ContactActions page={page} variant="bar" />
+</section>
+
+<style>
+  .action-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: var(--space-2) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    border-top: 1px solid var(--rule);
+    backdrop-filter: blur(8px);
+  }
+  @media (min-width: 48rem) {
+    .action-bar {
+      display: none;
+    }
+  }
+</style>

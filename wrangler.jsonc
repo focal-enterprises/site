@@ -1,0 +1,14 @@
+// Cloudflare Workers static assets. The enquiry Worker (main + secrets) is
+// added in the Contact page pull request. Account and domain belong to the
+// business; nothing here is secret.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "focal-enterprises-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true }
+}

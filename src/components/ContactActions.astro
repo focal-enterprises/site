@@ -1,0 +1,81 @@
+---
+import Icon from "./Icon.astro";
+import { business, telHref, whatsappHref } from "../lib/business";
+import { contactLive, enquiryPath } from "../data/nav";
+
+interface Props {
+  /** Visible page name for the WhatsApp pre-fill, e.g. "MS plates". */
+  page: string;
+  variant?: "inline" | "bar";
+}
+const { page, variant = "inline" } = Astro.props;
+---
+
+<div class:list={["actions", variant]}>
+  <a class="btn btn-primary" href={whatsappHref(page)} rel="noopener">
+    <Icon name="chat" />
+    <span>WhatsApp</span>
+  </a>
+  <a class="btn" href={telHref(business.phones.primary)}>
+    <Icon name="phone" />
+    <span>Call</span>
+  </a>
+  {
+    contactLive && (
+      <a class="btn" href={enquiryPath}>
+        <Icon name="mail" />
+        <span>Enquire</span>
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--hit-min);
+    padding: 0 var(--space-5);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-2);
+    background: transparent;
+    color: var(--ink);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    transition:
+      transform var(--dur-press) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:hover {
+    background: var(--panel);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn-primary:hover {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+  }
+
+  /* Phone action bar: three equal targets, no motion beyond the press. */
+  .bar {
+    flex-wrap: nowrap;
+  }
+  .bar .btn {
+    flex: 1 1 0;
+    padding: 0 var(--space-2);
+    font-size: var(--text-sm);
+  }
+</style>

@@ -1,0 +1,200 @@
+/* Fonts: self-hosted, Latin subset plus a 3 KB ₹-only file. */
+@font-face {
+  font-family: "Plex Sans";
+  src: url("/fonts/plex-sans-latin-wght-531.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plex Sans";
+  src: url("/fonts/plex-sans-rupee-wght-531.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("/fonts/plex-mono-latin-400-532.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("/fonts/plex-mono-latin-500-532.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+/* Metric-matched fallbacks (scripts/font-fallback-metrics.py) so text doesn't
+   reflow when Plex arrives. Roboto covers Android, Arial covers desktop. */
+@font-face {
+  font-family: "Plex Sans Fallback Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 101.05%;
+  ascent-override: 101.44%;
+  descent-override: 27.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Sans Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 100%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+  scroll-padding-top: var(--space-8);
+}
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column; /* footer sits at the bottom on short pages */
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums; /* figures line up everywhere */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+main {
+  flex: 1 0 auto;
+}
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-1);
+}
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+/* Utilities */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.94em; /* Plex Mono runs slightly large next to Plex Sans */
+}
+.container {
+  width: min(100% - 2 * var(--gutter), var(--page-max));
+  margin-inline: auto;
+}
+.prose {
+  max-width: var(--measure);
+}
+
+/*
+  Concentric corners. A rounded element inside a rounded, padded surface shares
+  its corner centre: inner = outer − border − padding, floored at half the outer.
+  Set --outer-r / --outer-pad / --outer-bw on the surface; children with
+  .concentric pick it up. When padding reaches ~2× the outer radius the pair no
+  longer reads as nested: add data-roomy to the surface and children fall back
+  to their own --own-r. Build-time equivalent: src/lib/radius.ts.
+*/
+.surface {
+  --outer-r: var(--radius-3);
+  --outer-pad: var(--space-2);
+  --outer-bw: 1px;
+  border-radius: var(--outer-r);
+  padding: var(--outer-pad);
+  border: var(--outer-bw) solid var(--rule);
+}
+.surface > .concentric {
+  border-radius: max(
+    calc(var(--outer-r) - var(--outer-bw) - var(--outer-pad)),
+    calc(var(--outer-r) / 2)
+  );
+}
+.surface[data-roomy] > .concentric {
+  border-radius: var(--own-r, var(--radius-2));
+}
+
+/* Page-to-page: a plain crossfade, 150 ms or less, only without reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur-page);
+    animation-timing-function: var(--ease-in-out);
+  }
+}
+
+/* Reduced motion: keep fades, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color, border-color, outline-color !important;
+    animation-name: none !important;
+  }
+}
