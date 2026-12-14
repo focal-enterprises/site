@@ -16,7 +16,8 @@ env:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The build encodes every photo variant and Lighthouse runs each page three times.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -26,6 +27,15 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Astro's encoded images, kept between runs (after npm ci, which clears node_modules):
+      # re-encoding every AVIF/WebP/JPG variant takes several minutes.
+      - name: Restore encoded images
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.astro/assets
+          key: astro-images-${{ hashFiles('src/assets/**', 'src/components/Photo.astro', 'src/components/HubHero.astro', 'src/components/FamilyList.astro', 'package-lock.json') }}
+          restore-keys: astro-images-
 
       - name: Types, contrast, build, HTML, SEO basics, internal links
         run: npm run ci
