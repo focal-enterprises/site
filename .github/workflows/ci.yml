@@ -31,14 +31,22 @@ jobs:
       # Astro's encoded images, kept between runs (after npm ci, which clears node_modules):
       # re-encoding every AVIF/WebP/JPG variant takes several minutes.
       - name: Restore encoded images
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: node_modules/.astro/assets
-          key: astro-images-${{ hashFiles('src/assets/**', 'src/components/Photo.astro', 'src/components/HubHero.astro', 'src/components/FamilyList.astro', 'package-lock.json') }}
+          key: astro-images-${{ hashFiles('src/assets/**', 'src/components/Photo.astro', 'src/components/HubHero.astro', 'src/components/FamilyList.astro', 'src/pages/**/*.astro', 'package-lock.json') }}
           restore-keys: astro-images-
 
       - name: Types, contrast, build, HTML, SEO basics, internal links
         run: npm run ci
+
+      # Saved straight after the build, so a later failing step still keeps the encodes.
+      - name: Save encoded images
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: node_modules/.astro/assets
+          key: astro-images-${{ hashFiles('src/assets/**', 'src/components/Photo.astro', 'src/components/HubHero.astro', 'src/components/FamilyList.astro', 'src/pages/**/*.astro', 'package-lock.json') }}
 
       - name: Legacy web patterns (Google Chrome modern-web-guidance)
         run: npm run check:legacy

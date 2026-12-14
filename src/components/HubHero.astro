@@ -27,8 +27,8 @@ const deskH = compact ? "max(26rem, 48vh)" : "max(28rem, 58vh)";
 const sizes = `(max-width: 47.99rem) ${Math.round(phoneH * shape)}px, max(100vw, calc(${deskH} * ${shape.toFixed(3)}))`;
 // Phones get a centred square crop instead (Photo's phoneSquare): the box is about as tall as it
 // is wide there, so the square fills it at the box's larger side and carries no unseen width.
-const phoneSquare = { sizes: `max(100vw, ${Math.round(phoneH)}px)`, widths: [480, 720, 960, 1200, 1440], quality: 38 };
-// 38, not the desktop 50: on a phone the photo sits under a scrim that darkens most of it, so the softer encode does not show.
+const phoneSquare = { sizes: `max(100vw, ${Math.round(phoneH)}px)`, widths: [480, 720, 960, 1080, 1200, 1440], quality: 32 };
+// 32, not the desktop 50: on a phone the photo sits under a scrim that darkens most of it, so the softer encode does not show.
 ---
 
 <section class:list={["hub-hero", "over-photo", `hub-photo-${slot}`, { compact }]} aria-labelledby="hub-title">
