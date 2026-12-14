@@ -1,0 +1,35 @@
+---
+/** Privacy (plan Phase 1). Plain notice under India's DPDP Act and Rules; owner's CA or lawyer to glance at it. */
+import Base from "../../layouts/Base.astro";
+import { business } from "../../lib/business";
+import "../../styles/prose.css";
+const page = "Privacy";
+// The analytics sentence follows the build: only when the beacon is switched on (Base.astro).
+const analytics = Boolean(import.meta.env.PUBLIC_CF_BEACON_TOKEN);
+---
+
+<Base
+  title="Privacy notice | Focal Enterprises, Bhopal"
+  description="What the Focal Enterprises enquiry form collects, why, where it goes, how long it is kept, and how to ask for your details to be corrected or deleted."
+  pageName={page}
+  crumbs={[{ name: page, path: "/privacy/" }]}
+>
+  <section class="section prose-page">
+    <div class="container prose">
+      <h1 class="display">Privacy notice</h1>
+      <p>This notice explains what we collect when you send an enquiry through this website, and what we do with it. It follows India’s Digital Personal Data Protection Act, 2023 and its Rules.</p>
+      <h2>What we collect</h2>
+      <p>Your name and phone number, and anything else you choose to add: company, e-mail, product, size, grade, quantity, delivery city and message.</p>
+      <h2>Why</h2>
+      <p>Only to reply to your enquiry and send you a rate. If you tick the product updates box, we may also send you occasional product news. That box is separate and is never ticked for you.</p>
+      <h2>Where it goes</h2>
+      <p>Your enquiry is sent as one e-mail to our sales inbox and recorded in our sales system. The website itself keeps no copy. A spam check by Cloudflare Turnstile runs when you send the form.</p>
+      <h2>WhatsApp and calls</h2>
+      <p>If you contact us on WhatsApp or by phone, your messages are handled by those services under their own terms.</p>
+      <h2>Your rights</h2>
+      <p>You can ask us to see, correct or delete your details, or withdraw your consent, by writing to <a href={`mailto:${business.email}`}>{business.email}</a>. If you are not satisfied with our reply, you can complain to the Data Protection Board of India.</p>
+      <h2>Cookies and analytics</h2>
+      <p>This site sets no tracking cookies.{analytics ? " We use Cloudflare Web Analytics, which counts visits without cookies." : " It runs no analytics."}</p>
+    </div>
+  </section>
+</Base>

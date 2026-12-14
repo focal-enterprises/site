@@ -1,7 +1,7 @@
 {
   "$comment": "The one record for the business's public details. The footer, contact page, structured data and every marketplace listing copy from here, word for word. null = waiting for the owner.",
   "name": "Focal Enterprises",
-  "description": "Steel stockist and industrial supplier in Bhopal: MS plates, structural steel, coils, hollow sections, cutting tools, welding consumables, oils and sealants.",
+  "description": "Industrial supplier in Bhopal, supplying across India: MS plates, structural steel and hollow sections, oils and lubricants, cutting tools, welding consumables and measuring tools.",
   "url": "https://www.focalenterprises.com/",
   "office": {
     "streetAddress": "FM-9A, B-Block, 1st Floor, Mansarovar Complex",
@@ -12,7 +12,7 @@
   },
   "godown": null,
   "geo": null,
-  "mapsUrl": null,
+  "mapsUrl": "https://share.google/o95lMYOSLAC8rzY8n",
   "phones": {
     "primary": "+917999991327",
     "secondary": "+917869903769",
@@ -20,8 +20,15 @@
   },
   "whatsapp": "+917999991327",
   "email": "sales@focalenterprises.com",
+  "emailLive": true,
   "hours": null,
-  "foundingYear": null,
+  "foundingYear": 2021,
   "serviceArea": [],
-  "gstin": null
+  "gstin": "23AAIFF0206D1Z9",
+  "legalForm": "Partnership",
+  "sameAs": [
+    "https://www.indiamart.com/focal-enterprises/",
+    "https://www.instagram.com/focalenterprises/"
+  ],
+  "salesPhone": "+917869903769"
 }

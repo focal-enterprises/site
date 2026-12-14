@@ -6,11 +6,21 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://wa.me https://api.whatsapp.com; report-to csp
+  Reporting-Endpoints: csp="/api/csp-report"
   Cross-Origin-Opener-Policy: same-origin
+  Speculation-Rules: "/speculationrules.json"
 
 # Fingerprinted build assets and versioned font files never change.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Speculation Rules (prerender same-site links on hover/pointer-down, "moderate").
+/speculationrules.json
+  Content-Type: application/speculationrules+json
+  Cache-Control: public, max-age=3600
+
+/textures/*
+  Cache-Control: public, max-age=86400

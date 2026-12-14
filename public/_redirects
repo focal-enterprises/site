@@ -1,0 +1,6 @@
+# Old site: a single page at "/". Common old entry points go to Home, one hop.
+# http:// and the bare domain go to https://www. at Cloudflare (docs/launch.md).
+/index.html  /  301
+/index.php   /  301
+/home        /  301
+/home.html   /  301

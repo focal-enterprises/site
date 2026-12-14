@@ -1,28 +1,46 @@
 ---
+/**
+ * The ways to reach sales. Inline (heroes): WhatsApp, the primary action
+ * (user, 2026-12-07: buyers message first), pre-filled with the page it came
+ * from, and Call. The phone bar adds Enquire, which opens the enquiry panel.
+ * `bar`: the phone action bar: WhatsApp twice as wide, then Call and Enquire; press state only.
+ */
 import Icon from "./Icon.astro";
 import { business, telHref, whatsappHref } from "../lib/business";
-import { contactLive, enquiryPath } from "../data/nav";
+import { enquiryFallback } from "../data/nav";
 
 interface Props {
   /** Visible page name for the WhatsApp pre-fill, e.g. "MS plates". */
   page: string;
   variant?: "inline" | "bar";
+  /** Inline: also show Enquire (secondary) after WhatsApp, before Call. Range and hub pages. */
+  enquire?: boolean;
 }
-const { page, variant = "inline" } = Astro.props;
+const { page, variant = "inline", enquire = false } = Astro.props;
+const bar = variant === "bar";
 ---
 
-<div class:list={["actions", variant]}>
+<div data-pagefind-ignore class:list={["actions", variant, { "hero-set": enquire && !bar }]}>
   <a class="btn btn-primary" href={whatsappHref(page)} rel="noopener">
     <Icon name="chat" />
     <span>WhatsApp</span>
   </a>
-  <a class="btn" href={telHref(business.phones.primary)}>
+  {
+    enquire && !bar && (
+      <a class="btn btn-secondary" href={enquiryFallback} data-enquire data-prefill={`${page}: `}>
+        <Icon name="mail" />
+        <span>Enquire</span>
+      </a>
+    )
+  }
+  <a class="btn btn-secondary" href={telHref(business.phones.primary)}>
     <Icon name="phone" />
     <span>Call</span>
   </a>
   {
-    contactLive && (
-      <a class="btn" href={enquiryPath}>
+    /* Unslop: a hero gets one primary (WhatsApp) and one secondary (Call). Enquire lives in the header, the phone bar and the form. */
+    bar && (
+      <a class="btn btn-secondary" href={enquiryFallback} data-enquire data-prefill={`${page}: `}>
         <Icon name="mail" />
         <span>Enquire</span>
       </a>
@@ -34,48 +52,41 @@ const { page, variant = "inline" } = Astro.props;
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0.75rem;
   }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    min-height: var(--hit-min);
-    padding: 0 var(--space-5);
-    border: 1px solid var(--ink);
-    border-radius: var(--radius-2);
-    background: transparent;
-    color: var(--ink);
-    font-weight: var(--weight-medium);
-    text-decoration: none;
-    transition:
-      transform var(--dur-press) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out);
-    -webkit-tap-highlight-color: transparent;
+  /* Phones: a hero keeps one primary (WhatsApp); Call and Enquire are already in the bar (audit 12 Dec). */
+  @media (max-width: 47.99rem) {
+    .hero-set .btn-secondary {
+      display: none;
+    }
   }
-  .btn:hover {
-    background: var(--panel);
-  }
-  .btn:active {
-    transform: scale(0.97);
-  }
-  .btn-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  .btn-primary:hover {
-    background: var(--accent-strong);
-    border-color: var(--accent-strong);
-  }
-
-  /* Phone action bar: three equal targets, no motion beyond the press. */
+  /* Phone bar: three equal targets in the thumb zone. */
   .bar {
     flex-wrap: nowrap;
+    gap: var(--s-1);
   }
   .bar .btn {
     flex: 1 1 0;
-    padding: 0 var(--space-2);
-    font-size: var(--text-sm);
+    flex-direction: column;
+    gap: 2px;
+    min-height: 48px;
+    padding: 0 var(--s-1);
+    font-size: var(--text-caption);
+    transition: background-color var(--dur-press) var(--ease-out);
+  }
+  .bar .btn:active {
+    transform: none;
+  }
+  .bar .btn-secondary {
+    border-color: transparent;
+  }
+  /* WhatsApp is the main action (round 4 audit): twice the width, icon beside the
+     label, so it reads as the one target; Call and Enquire stay icon-over-label. */
+  .bar .btn-primary {
+    flex: 2 1 0;
+    flex-direction: row;
+    gap: 0.5rem;
+    font-size: var(--text-label);
+    font-weight: 600;
   }
 </style>

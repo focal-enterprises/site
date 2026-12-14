@@ -1,0 +1,26 @@
+---
+/** Shown after a form post without JavaScript. */
+import Base from "../../layouts/Base.astro";
+import ContactActions from "../../components/ContactActions.astro";
+---
+
+<Base
+  title="Enquiry sent | Focal Enterprises"
+  description="Your enquiry has reached the Focal Enterprises sales team. We will reply on the phone number you gave today; for anything urgent, call or WhatsApp us."
+  pageName="Enquiry sent"
+  noindex
+>
+  <section class="section container result">
+    <h1 class="display">Thank you. Our sales team has received your enquiry.</h1>
+    <p class="lead">We'll reply on the number you gave. For anything urgent, call or WhatsApp us.</p>
+    <ContactActions page="Enquiry sent" />
+  </section>
+</Base>
+
+<style>
+  .result {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: calc(var(--section) + var(--s-2));
+  }
+</style>

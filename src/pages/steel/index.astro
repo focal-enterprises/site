@@ -1,0 +1,31 @@
+---
+/** Steel hub, top only. The full hub (spec-sheet cards, sizes) is its own pull request. */
+import Base from "../../layouts/Base.astro";
+import HubHero from "../../components/HubHero.astro";
+import FamilyList from "../../components/FamilyList.astro";
+import PlateWeight from "../../components/PlateWeight.astro";
+import BrandsWeStock from "../../components/BrandsWeStock.astro";
+import { steelFamilies } from "../../data/categories";
+
+const page = "Steel";
+const families = steelFamilies;
+---
+
+<Base
+  title="Plates, beams and channels | Focal Enterprises, Bhopal"
+  description="MS plate, beams, channels, angles, hollow sections, coils, rails and round bars from the mills, with the mill test certificate, supplied across India."
+  pageName={page}
+  crumbs={[{ name: page, path: "/steel/" }]}
+  overlay
+  headlineFont="display"
+>
+  <HubHero
+    photo="steel"
+    title="Steel"
+    lead="Plate and structural steel from the mills, supplied across India with the mill test certificate."
+    page={page}
+  />
+  <FamilyList title="What we hold" families={families} />
+  <PlateWeight page={page} />
+  <BrandsWeStock slug="steel" title="Mills we stock" />
+</Base>

@@ -1,0 +1,39 @@
+/* Long-form pages (plates, about, privacy, guides): one reading column, ink on bone. */
+.prose-page { background: var(--bone); color: var(--ink); }
+.prose { max-width: 41.5em; /* em, not ch: ch differs between the fallback and the web font, so the measure jumped when fonts landed (CLS, review 2026-12-12) */ min-width: 0; overflow-wrap: break-word; }
+.prose h2 { margin-top: var(--s-6); margin-bottom: var(--s-2); font-size: var(--text-heading); }
+.prose h3 { margin-top: var(--s-4); margin-bottom: 0.375rem; font-size: 1.25rem; }
+.prose p, .prose li { line-height: 1.6; }
+.prose p + p { margin-top: var(--s-2); }
+.prose ul { margin-top: var(--s-2); padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.prose a { color: var(--ink); text-underline-offset: 0.2em; }
+.prose table { width: 100%; margin-top: var(--s-3); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.prose th, .prose td { padding: 0.625rem 0.5rem; border-bottom: 1px solid var(--steel-100); text-align: left; }
+.prose th { font-weight: 600; }
+.prose th.num { font-weight: 500; }
+.prose td.num, .prose th.num { text-align: right; font-family: var(--font-mono); }
+.table-wrap { overflow-x: auto; }
+
+/* Round 11: product pages = reading column + sticky spec card. */
+/* minmax(0, 1fr): a long code or table never widens the page at large text sizes (review 2026-12-12). */
+.prod-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+@media (min-width: 64rem) { .prod-grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--s-8); } }
+.faq-acc { margin-top: var(--s-2); border-top: 2px solid var(--graphite); }
+.faq-acc details { border-bottom: 1px solid var(--steel-400, #b7b1a5); }
+.faq-acc summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 3.5rem; font-weight: 600; cursor: pointer; list-style: none; }
+.faq-acc summary::-webkit-details-marker { display: none; }
+.faq-acc summary::after { content: "+"; font-size: 1.5rem; font-weight: 400; transition: transform 200ms var(--ease-out); }
+.faq-acc details[open] summary::after { transform: rotate(45deg); }
+.faq-acc details p { padding-bottom: var(--s-2); }
+
+.std-change { display: grid; gap: var(--s-2); align-items: center; margin-block: var(--s-3); }
+@media (min-width: 48rem) { .std-change { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } }
+.std-change p { display: grid; gap: 0.25rem; margin: 0; padding: var(--s-3); border-radius: var(--r-md); }
+.std-change p span:first-child { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; }
+.std-change p span:last-child { font-size: var(--text-small); }
+.std-old { background: rgb(20 17 13 / 0.06); color: #5a564e; }
+.std-old span:first-child { text-decoration: line-through; text-decoration-thickness: 2px; }
+.std-new { background: var(--graphite); color: var(--white); }
+.std-arrow { justify-self: center; font-size: 2rem; color: var(--ink); } /* orange is for actions only (review 2026-12-12) */
+
+.prose h1 { margin-bottom: var(--s-3); line-height: 1.02; }

@@ -1,7 +1,13 @@
 ---
-import ContactActions from "./ContactActions.astro";
-import { business, formatAddress, formatPhone, telHref } from "../lib/business";
+/**
+ * Same footer on every page: name, address, phones, WhatsApp, Call, Enquire.
+ * Directions is coded and appears only once business.json has the godown's
+ * Maps link. id="contact" is the menu's Contact target until the Contact page ships.
+ */
+import Icon from "./Icon.astro";
+import { business, formatAddress, formatPhone, telHref, whatsappHref } from "../lib/business";
 import { footerNav, liveOnly } from "../data/nav";
+import photos from "../data/photos.json";
 
 interface Props {
   page: string;
@@ -10,103 +16,210 @@ const { page } = Astro.props;
 const b = business;
 const links = liveOnly(footerNav);
 const year = new Date().getFullYear();
+// Each number with what it is for (audit 2026-12-11), from business.json: the
+// WhatsApp number, the sales number (salesPhone) and the office landline.
+const useOf = (n: string) => (n === b.salesPhone ? "Sales" : n === b.whatsapp ? "Calls and WhatsApp" : "Phone");
+const phones = [
+  { number: b.phones.primary, kind: "mobile" as const, label: useOf(b.phones.primary) },
+  ...(b.phones.secondary ? [{ number: b.phones.secondary, kind: "mobile" as const, label: useOf(b.phones.secondary) }] : []),
+  ...(b.phones.landline ? [{ number: b.phones.landline, kind: "landline" as const, label: "Office landline" }] : []),
+];
+// Photos whose licence asks for a visible credit (CC BY, CC BY-SA). Empty once
+// the owner's own photos replace the stand-ins.
+type Credit = { photographer: string; licence: string; licenceUrl: string; url: string };
+const credits = Object.values(photos as Record<string, { credit?: Credit }>)
+  .map((p) => p.credit)
+  .filter((c): c is Credit => Boolean(c));
+// AI placeholders (2026-12-11) carry no licence credit; one plain line says they exist.
+const hasAi = Object.values(photos as Record<string, { ai?: boolean }>).some((p) => p.ai);
 ---
 
-<footer class="site-footer">
+<footer class="site-footer on-dark" id="contact">
+  <!-- Round 11 (review: plainest part of the site): a closing line and the name, large. -->
+  <div class="container close">
+    <p class="close-line">Need steel, oils or tools?<br /><span>Send us your list.</span></p>
+    <a class="btn btn-primary close-btn" href={whatsappHref(page)} rel="noopener"><Icon name="chat" /><span>Send on WhatsApp</span></a>
+  </div>
   <div class="container grid">
-    <div>
-      <p class="name">{b.name}</p>
+    <div class="who">
+      <p class="name" translate="no">{b.name}</p>
       <address>
         <p>{formatAddress(b.office)}</p>
-        <p>
-          <a href={telHref(b.phones.primary)}>{formatPhone(b.phones.primary)}</a>
+        <dl class="phones">
           {
-            b.phones.secondary && (
-              <>
-                {" · "}
-                <a href={telHref(b.phones.secondary)}>{formatPhone(b.phones.secondary)}</a>
-              </>
-            )
+            phones.map((ph) => (
+              <div>
+                <dt>{ph.label}</dt>
+                <dd><a class="hit" href={telHref(ph.number)}>{formatPhone(ph.number, ph.kind)}</a></dd>
+              </div>
+            ))
           }
-          {
-            b.phones.landline && (
-              <>
-                {" · "}
-                <a href={telHref(b.phones.landline)}>{formatPhone(b.phones.landline, "landline")}</a>
-              </>
-            )
-          }
-        </p>
-        <p><a href={`mailto:${b.email}`}>{b.email}</a></p>
+        </dl>
+        {b.emailLive && <p><a href={`mailto:${b.email}`}>{b.email}</a></p>}
+        {b.gstin && (<p class="small">{b.legalForm ? `${b.legalForm} firm, since ${b.foundingYear}` : `Since ${b.foundingYear}`}<br />GSTIN <span translate="no">{b.gstin}</span></p>)}
+        <p class="find">{b.mapsUrl && <a href={b.mapsUrl} rel="noopener">Google</a>}{(b.sameAs ?? []).map((u) => <a href={u} rel="noopener">{u.includes("indiamart") ? "IndiaMART" : u.includes("instagram") ? "Instagram" : "Profile"}</a>)}</p>
       </address>
     </div>
-    <ContactActions page={page} />
-    {
-      links.length > 0 && (
-        <nav aria-label="Footer">
-          <ul>
-            {links.map((l) => (
-              <li>
-                <a href={l.path}>{l.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
-    <p class="small">© {year} {b.name}, Bhopal</p>
+
+    <div class="reach">
+      {
+        b.mapsUrl && (
+          <a class="btn btn-ghost directions" href={b.mapsUrl} rel="noopener">
+            <Icon name="pin" />
+            <span>Find us on Google Maps</span>
+          </a>
+        )
+      }
+    </div>
+
+    <div class="base">
+      {
+        links.length > 0 && (
+          <nav aria-label="Footer">
+            <ul>
+              {links.map((l) => (
+                <li>
+                  <a class="hit" href={l.path}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      <p class="small">© {year} {b.name}, Bhopal. Supplying across India</p>
+      {
+        hasAi && <p class="small credits">Some photos are AI-generated placeholders</p>
+      }
+      {
+        credits.length > 0 && (
+          <p class="small credits">
+            {"Photo credit: "}
+            {credits.map((c, i) => (
+              <>
+                {i > 0 && "; "}
+                <a href={c.url} rel="noopener">{c.photographer}</a>,{" "}
+                <a href={c.licenceUrl} rel="noopener license">{c.licence}</a>
+              </>
+            ))}{". Graded for this site."}
+          </p>
+        )
+      }
+    </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    margin-top: var(--space-9);
-    padding-block: var(--space-7);
-    border-top: 1px solid var(--rule);
-    background: var(--panel);
-    font-size: var(--text-sm);
+    padding-block: var(--s-12) var(--s-6);
+    color: var(--steel-100);
   }
   .grid {
     display: grid;
-    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr); /* fits the screen at 200% browser text (audit 12 Dec) */
+    gap: var(--s-6);
   }
   .name {
-    font-weight: var(--weight-semibold);
-    font-size: var(--text-md);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-heading);
+    line-height: 1;
+    color: var(--white);
   }
   address {
+    margin-top: var(--s-2);
     font-style: normal;
-    color: var(--ink-muted);
   }
-  address a {
-    display: inline-block;
-    padding-block: var(--space-1);
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    margin-top: var(--s-2);
+  }
+  .phones dt {
+    color: var(--steel-400);
+    font-size: var(--text-small);
+  }
+  .phones dd {
+    margin: 0;
+  }
+  .phones a {
+    position: relative;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .phones a:hover {
+      text-decoration: underline;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .phones {
+      flex-direction: column; /* stacked on phones, never a stray separator */
+      row-gap: var(--s-1);
+    }
+  }
+  .reach {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+  .directions {
+    justify-self: start;
+    color: var(--white);
+  }
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--steel-600);
   }
   nav ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
-    list-style: none;
+    gap: 0 var(--s-3);
     padding: 0;
+    list-style: none;
   }
   nav a {
+    position: relative;
     display: inline-block;
-    padding-block: var(--space-2);
+    padding-block: 0.75rem;
   }
   .small {
-    color: var(--ink-muted);
-    font-size: var(--text-xs);
+    color: var(--steel-400);
+    font-size: var(--text-small);
   }
-  @media (min-width: 48rem) {
+  .credits {
+    flex-basis: 100%;
+  }
+  .credits a {
+    color: inherit;
+  }
+  @media (min-width: 64rem) {
     .grid {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: 1.2fr 1fr;
       align-items: start;
     }
-  }
-  @media (max-width: 47.99rem) {
-    /* Room for the fixed phone action bar. */
-    .site-footer {
-      padding-bottom: calc(var(--action-bar-h) + env(safe-area-inset-bottom) + var(--space-6));
+    .reach {
+      justify-items: end;
+    }
+    .base {
+      grid-column: 1 / -1;
     }
   }
+
+  .close { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding-bottom: var(--s-8); margin-bottom: var(--s-6); border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+  /* A section-heading size and weight, below the hero (audit 2026-12-11). */
+  .close-line { font-weight: 600; font-size: var(--text-display); line-height: var(--leading-display); letter-spacing: -0.02em; color: var(--white); }
+  .close-line span { color: var(--steel-100); }
+  .close-btn { justify-self: start; }
+  @media (min-width: 64rem) { .close { grid-template-columns: 1fr auto; align-items: end; } }
+  .site-footer { overflow: clip; position: relative; }
+
+  .find { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 </style>

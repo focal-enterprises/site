@@ -1,69 +1,103 @@
 /*
   Design tokens: the only place colours, type, spacing, radii and motion are set.
-  Contrast pairs are checked by scripts/check-contrast.mjs (WCAG AA) in CI.
+  Source of truth: DESIGN.md. Contrast pairs are checked by scripts/check-contrast.mjs.
 */
 :root {
-  /* Colour: graphite on warm off-white, steel-grey panels, one orange accent. */
-  --ink: #1b1f23;
-  --ink-muted: #4d535a;
-  --paper: #f7f5f1;
-  --panel: #ecebe6;
-  --panel-strong: #dedcd5;
-  --rule: #cdcac2;
-  --accent: #f08a1c; /* brand orange from the flyer: button fills, with --ink text */
-  --accent-strong: #e07708; /* pressed / hover fill */
-  --accent-text: #9c4a00; /* orange used as text or icon on --paper */
-  --focus: #1b1f23;
+  /* Colour (round 4, "Night Yard"): night steel, brass and sodium amber, with a
+     bone-paper register for the stock list. Names kept so every component follows. */
+  --graphite: #0b0e12; /* night: dark sections, text on light */
+  --graphite-raised: #161c24; /* cards and the phone bar on night */
+  --navy: #111a26; /* the gauge section; the hero's dusk tint */
+  --steel-100: #e3e7ea; /* light text on dark and pressed states only; never a band (cool grey broke the warm grounds) */
+  --steel-400: #8e96a0; /* text on night only; rules on white */
+  --steel-600: #56616a; /* muted text on white and steel-100 */
+  --white: #ffffff;
+  --orange: #f0a64b; /* sodium amber: the one action colour (primary button, enquiry wall, focus on night) */
+  --orange-press: #d98f2f; /* pressed primary button */
+  --brass: #c9a35a; /* hairlines, figures and marks on night; never text on light */
+  --bone: #efe8da; /* the stock register's paper */
+  --paper: #f7f2e7; /* rows and cards on bone */
+  --ink: #14110d; /* text on bone */
+  --oxblood: #7a1f1a; /* register rules and the "Sent" stamp */
+  --scrim: rgb(11 14 18 / 0.74);
+  --stage: rgb(11 14 18 / 0.4);
 
   /* Type */
-  --font-sans: "Plex Sans", "Plex Sans Fallback Roboto", "Plex Sans Fallback Arial", sans-serif;
-  --font-mono: "Plex Mono", ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
-  --text-xs: 0.8125rem; /* 13px: captions, never body text */
-  --text-sm: 0.9375rem; /* 15px */
-  --text-md: 1.0625rem; /* 17px: body */
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
-  --text-3xl: clamp(2.125rem, 1.5rem + 3vw, 3.25rem);
-  --leading-tight: 1.15;
-  --leading-snug: 1.3;
-  --leading-body: 1.55;
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
+  --font-stencil: "Archivo", "Archivo Fallback", sans-serif;
+  --font-display: "Archivo", "Archivo Fallback", sans-serif;
+  --font-sans: "Manrope", "Manrope Fallback", sans-serif;
+  --font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
 
-  /* Space: 4px steps */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
-  --measure: 68ch;
-  --page-max: 72rem;
-  --gutter: clamp(1rem, 0.6rem + 2vw, 2rem);
+  --text-data: 0.9375rem; /* 15px mono */
+  --text-label: 0.9375rem; /* 15px */
+  --text-body: 1.0625rem; /* 17px phone, 18px from 48rem */
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem); /* 18 → 21px */
+  --text-heading: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem); /* 26 → 40px */
+  --text-display: clamp(1.875rem, 1.3rem + 2vw, 3rem); /* 30 → 48px: section headings; always below the hero (audit 2026-12-11) */
+  --text-figure: clamp(3rem, 1.6rem + 6.4vw, 8rem); /* 48 → 128px: big, below the hero */
+  --text-poster: clamp(2.75rem, 1rem + 6.6vw, 7rem); /* 44 → 112px: the enquiry wall, hub titles; always below the hero */
+  --text-title: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); /* 28 → 44px: register and family names */
+  --text-small: 0.875rem; /* 14px: help text, notices, small print */
+  --text-caption: 0.8125rem; /* 13px: phone-bar labels, the example under a field */
+  --text-note: 0.75rem; /* 12px: preview-only "owner to confirm" notes */
+  --text-hero: clamp(3rem, 1rem + 8.2vw, 8.25rem); /* 48px at 390 (2.7x body, owner asked bigger), desktop set in index.astro */
 
-  /* Radii: small and plain (no squircles). Nested radii: see .surface below. */
-  --radius-1: 4px;
-  --radius-2: 8px;
-  --radius-3: 12px;
+  --leading-display: 1.08;
+  --leading-heading: 1.02;
+  --leading-body: 1.5;
+  --leading-body-dark: 1.6; /* light text on graphite: a touch more air */
 
-  /* Touch: Fitts's law. Visible buttons ≥ 48px; small links get invisible hit slop. */
+  /* Space: 8px base */
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-6: 3rem;
+  --s-8: 4rem;
+  --s-12: 6rem;
+  --s-16: 8rem;
+  --section: clamp(4rem, 2rem + 5vw, 7rem); /* unslop 2026-12-11: 64px phones, 96px at 1440 (was 154px: empty bands) */
+  --section-old-note: none; /* 64px on phones (round 4: the page was 15 phone screens), 160px wide */
+  --gutter: clamp(1.25rem, 0.6rem + 3.2vw, 4rem);
+  --page-max: 85rem;
+  --measure: 62ch;
+
+  /* Radii: small and plain. Nested corners use --concentric() in base.css. */
+  /* Round 5b (owner: "too square, should be smooth"): soft corners everywhere;
+     nested boxes use the next size down so corners stay concentric. */
+  --r-xs: 6px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  /* Touch (Fitts, Apple 44 pt): visible controls ≥ 48px; hit slop extends 8px. */
   --hit-min: 48px;
+  --hit-slop: 8px;
+  --btn-h: 52px; /* every button, WhatsApp included, everywhere (audit 12 Dec) */
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Motion: ease-out to enter, ease-in-out to move, ease-in to leave. Never linear. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --dur-press: 100ms;
-  --dur-fast: 150ms;
-  --dur-base: 200ms;
-  --dur-slow: 300ms;
-  --dur-page: 140ms; /* page crossfade: 150 ms or less */
-  --stagger: 50ms;
+  --dur-icon: 200ms;
+  --dur-menu-in: 200ms;
+  --dur-menu-out: 140ms; /* exits ≈ 70% of entrances */
+  --dur-pop-in: 180ms;
+  --dur-pop-out: 126ms;
+  --dur-expand: 300ms;
+  --dur-collapse: 210ms;
+  --dur-aside: 150ms; /* the phone bar and the desktop WhatsApp button fading aside */
+  --dur-anticipate: 80ms;
+  --dur-hold: 600ms;
+  --dur-page: 140ms;
 
-  /* Phone action bar height, used to pad the page bottom. */
-  --action-bar-h: 64px;
+  --header-h: 72px;
+  --action-bar-h: 69px; /* 8 + 52 (--btn-h) + 8 + 1px top rule */
+}
+@media (min-width: 48rem) {
+  :root {
+    --text-body: 1.125rem;
+  }
 }

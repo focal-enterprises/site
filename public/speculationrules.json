@@ -1,0 +1,16 @@
+{
+  "prerender": [
+    {
+      "tag": "site-links",
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/api/*" } },
+          { "not": { "href_matches": "/enquiry-*" } },
+          { "not": { "selector_matches": "[data-enquire], [href^='tel:'], [href^='https://wa.me']" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}

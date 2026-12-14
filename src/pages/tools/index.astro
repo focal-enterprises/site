@@ -1,0 +1,120 @@
+---
+/**
+ * Tools & consumables: category-first. Each category lists its brands from
+ * src/data/brands.json; held categories (no current brand) don't appear.
+ */
+import Base from "../../layouts/Base.astro";
+import HubHero from "../../components/HubHero.astro";
+import Icon from "../../components/Icon.astro";
+import { toolCategories, categoryPath, brandsIn } from "../../data/categories";
+import { showUnconfirmed } from "../../lib/flags";
+
+const page = "Tools & consumables";
+const cats = toolCategories().filter((c) => c.live);
+import FilterChips from "../../components/FilterChips.astro";
+// Brand chips come from the same data as the cards (current brands only).
+const brandChips = [...new Set(cats.flatMap((c) => brandsIn(c.slug, showUnconfirmed).map((b) => b.name)))].map((n) => ({
+  value: n.toLowerCase().replace(/\s+/g, "-"),
+  label: n,
+}));
+---
+
+<Base
+  title="Tools, welding and oils | Focal Enterprises, Bhopal"
+  description="Cutting tools, measuring tools, welding consumables, and oils and lubricants for workshops and fabricators across India, with the brands we stock in each."
+  pageName={page}
+  crumbs={[{ name: page, path: "/tools/" }]}
+  overlay
+>
+  <HubHero
+    photo="tools"
+    title="Tools & consumables"
+    lead="The tooling, welding consumables and oils a fabrication or machine shop runs on, from the same counter as the steel."
+    page={page}
+  />
+  <section class="section" aria-labelledby="cats-title">
+    <div class="container">
+      <h2 id="cats-title" class="display">Categories</h2>
+      <FilterChips label="Filter by brand" target="#cat-list" options={brandChips} />
+      <ul class="cat-list" id="cat-list" data-stagger>
+        {
+          cats.map((c) => {
+            const names = brandsIn(c.slug, showUnconfirmed).map((b) => b.name);
+            return (
+              <li data-reveal data-tags={names.map((n) => n.toLowerCase().replace(/\s+/g, "-")).join(" ")}>
+                <a class="cat" href={categoryPath(c)}>
+                  <span class="cat-name">{c.name}</span>
+                  <span class="cat-line">{c.line}</span>
+                  {names.length > 0 && (
+                    <span class="cat-brands">
+                      Brands we stock: <span translate="no">{names.join(", ")}</span>
+                    </span>
+                  )}
+                  <Icon name="arrow-right" size={24} class="cat-arrow" />
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cat-list {
+    margin-top: var(--s-6);
+    padding: 0;
+    list-style: none;
+    border-top: 2px solid var(--graphite);
+  }
+  .cat {
+    position: relative;
+    display: grid;
+    gap: 0.25rem var(--s-4);
+    padding: var(--s-3) var(--s-6) var(--s-3) 0;
+    border-bottom: 1px solid var(--steel-400);
+    text-decoration: none;
+  }
+  @media (min-width: 48rem) {
+    .cat {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+    .cat-brands {
+      grid-column: 2;
+    }
+  }
+  .cat:active {
+    background: var(--steel-100);
+  }
+  .cat-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-title);
+    line-height: 1.05;
+  }
+  .cat-line {
+    color: var(--steel-600);
+  }
+  .cat-brands {
+    font-weight: 600;
+  }
+  .cat :global(.cat-arrow) {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    transition: translate var(--dur-press) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .cat:hover :global(.cat-arrow) {
+      translate: 4px -50%;
+    }
+    .cat:hover .cat-name {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+  }
+</style>

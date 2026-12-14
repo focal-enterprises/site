@@ -1,0 +1,289 @@
+---
+/**
+ * "Search a grade, size or product" (Champak's idea, done our way): Pagefind's
+ * static index of our own pages, built after the site, searched in the browser.
+ * Every search ends in "Ask for …", which opens WhatsApp with the words
+ * filled in (the enquiry form stays one quiet link away), so a size we haven't
+ * listed is still one tap from a reply.
+ * Without JavaScript the form goes to /search/, which lists everything.
+ */
+import Icon from "./Icon.astro";
+import { business, askHref } from "../lib/business";
+
+interface Props {
+  id: string;
+  /** On a photo (hero) or on a light ground. */
+  tone?: "photo" | "light";
+  /** On /search/: read the query from the URL. */
+  page?: boolean;
+}
+const { id, tone = "photo", page = false } = Astro.props;
+---
+
+<form class:list={["search", tone]} role="search" action="/search/" method="get" data-search data-search-page={page ? "" : undefined}>
+  <label class="search-label" for={id}>Find a product</label>
+  <div class="field">
+  <div class="box">
+    <Icon name="search" />
+    <input
+      id={id}
+      name="q"
+      type="search"
+      placeholder="Search steel, oils, tools…"
+      autocomplete="off"
+      spellcheck="false"
+      enterkeyhint="search"
+      aria-describedby={`${id}-hint`}
+      aria-controls={`${id}-results`}
+    />
+    <button class="go" type="submit"><span class="go-label">Search</span><Icon name="arrow-right" class="go-icon" /></button>
+  </div>
+  <div class="results" id={`${id}-results`} data-search-results hidden>
+    <p class="searching" data-search-searching hidden>Searching…</p>
+    <ul data-search-list></ul>
+    <a class="ask" href={askHref({ details: "" }, "Search")} rel="noopener" data-search-ask data-wa-number={business.whatsapp}>
+      <Icon name="chat" />
+      <span data-search-ask-label>Ask on WhatsApp</span>
+    </a>
+    <a class="ask-form" href="/#enquiry" data-enquire data-search-enquire>Or send an enquiry form</a>
+  </div>
+  </div>
+  <p class="hint" id={`${id}-hint`}>For example plate, hydraulic oil or drill bit</p>
+  <p class="visually-hidden" role="status" aria-live="polite" data-search-status></p>
+</form>
+
+<style>
+  .search {
+    position: relative;
+    max-width: 38rem;
+    min-width: 0;
+  }
+  .field {
+    position: relative;
+  }
+  .box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--btn-h);
+    padding-left: 0.875rem;
+    border: 1.5px solid var(--graphite);
+    border-radius: var(--r-pill);
+    background: var(--white);
+    color: var(--graphite);
+  }
+  .box :global(svg) {
+    flex: none;
+    color: var(--steel-600);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: calc(var(--btn-h) - 3px);
+    border: 0;
+    background: none;
+    font-size: var(--text-body);
+  }
+  input::placeholder {
+    color: var(--steel-600);
+    opacity: 1;
+  }
+  input:focus-visible {
+    outline: none;
+  }
+  .box:has(input:focus-visible) {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .light .box:has(input:focus-visible) {
+    outline-color: var(--graphite);
+  }
+  .go {
+    position: relative;
+    align-self: stretch;
+    margin: 3px;
+    padding: 0 var(--s-2);
+    border: 0;
+    /* Concentric with the box: outer 4, padding 3, border 1.5 → floored at 2. */
+    border-radius: var(--r-pill);
+    background: var(--graphite);
+    color: var(--white);
+    font-weight: 600;
+    font-size: var(--text-label);
+    transition: background-color var(--dur-press) var(--ease-out);
+  }
+  .go:active {
+    background: var(--graphite-raised);
+  }
+  .go :global(.go-icon) {
+    display: none;
+  }
+  /* Phones: the button shrinks to an arrow (its name stays "Search"), so the
+     whole placeholder fits. */
+  @media (max-width: 29.99rem) {
+    .go {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      padding: 0;
+    }
+    .go-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .go :global(.go-icon) {
+      display: block;
+      color: var(--white);
+    }
+    input {
+      font-size: 1rem;
+    }
+  }
+  /* One size up from small print (user, reply 8: the small grey text was too small and too low in contrast). */
+  .hint {
+    margin-top: 0.5rem;
+    font-size: var(--text-label);
+  }
+  /* On the photo: white on a soft graphite backing, so it holds AA whatever the photo does behind it. */
+  .photo .hint {
+    justify-self: start;
+    width: fit-content;
+    padding: 0.125rem 0.5rem;
+    margin-inline-start: -0.5rem;
+    border-radius: 4px;
+    background: rgb(11 14 18 / 0.6);
+    color: var(--white);
+  }
+  .light .hint {
+    color: var(--steel-600);
+  }
+  .hint .data {
+    font-size: var(--text-small);
+  }
+
+  /* Results: a plain panel under the box. Seven at most (Miller). */
+  .results {
+    max-height: min(24rem, calc(100svh - 10rem));
+    overflow: auto;
+    overscroll-behavior: contain;
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto;
+    z-index: 5;
+    padding: 0.375rem;
+    border: 1px solid var(--steel-400);
+    border-radius: var(--r-md);
+    background: var(--white);
+    color: var(--graphite);
+    transform-origin: top center;
+    transition:
+      opacity var(--dur-pop-in) var(--ease-out),
+      scale var(--dur-pop-in) var(--ease-out);
+  }
+  /* /search/: results sit in the page below the box, whole, not in a floating panel. */
+  .search[data-search-page] {
+    max-width: 44rem;
+  }
+  .search[data-search-page] .results {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-top: var(--s-2);
+  }
+  .results[hidden] {
+    display: none;
+  }
+  @starting-style {
+    .results {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+  .results ul {
+    padding: 0;
+    list-style: none;
+  }
+  .results :global(a),
+  .ask {
+    display: grid;
+    gap: 0.125rem;
+    min-height: var(--hit-min);
+    padding: 0.5rem 0.75rem;
+    /* Concentric with the panel: outer 8, padding 6, border 1 → 4. */
+    border-radius: 4px;
+    border-radius: --concentric(8, 6, 1, 4);
+    text-decoration: none;
+    min-width: 0;
+  }
+  /* Phones: the fixed action bar (48px + its padding and border + the safe area) never covers the last row. */
+  @media (max-width: 47.99rem) {
+    .results {
+      padding-bottom: calc(48px + 2 * var(--s-1) + 1px + env(safe-area-inset-bottom));
+    }
+  }
+  .results :global(a:active),
+  .results :global(a:focus-visible),
+  .ask:active {
+    background: var(--steel-100);
+  }
+  @media (hover: hover) {
+    .results :global(a:hover),
+    .ask:hover {
+      background: var(--steel-100);
+    }
+  }
+  .searching {
+    padding: 0.5rem 0.75rem;
+    color: var(--steel-600);
+  }
+  .ask-form {
+    display: flex;
+    align-items: center;
+    min-height: var(--hit-min);
+    padding: 0.25rem 0.75rem;
+    color: var(--steel-600);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .results :global(.r-t),
+  .ask span {
+    overflow-wrap: anywhere;
+  }
+  .results :global(.r-t) {
+    font-weight: 600;
+  }
+  .results :global(.r-d) {
+    color: var(--steel-600);
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+  .results :global(.r-d mark),
+  .results :global(.r-d) {
+    overflow-wrap: anywhere;
+  }
+  .ask {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--steel-100);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    @starting-style {
+      .results {
+        scale: none;
+      }
+    }
+  }
+  .search-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+    font-size: var(--text-small);
+  }
+</style>

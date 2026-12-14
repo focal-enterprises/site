@@ -23,7 +23,7 @@ export function businessSchema() {
     name: b.name,
     description: b.description,
     url: b.url,
-    email: b.email,
+    ...(b.emailLive && { email: b.email }),
     telephone: b.phones.primary,
     ...(telephones.length > 1 && {
       contactPoint: telephones.map((t) => ({
@@ -31,7 +31,7 @@ export function businessSchema() {
         telephone: t,
         contactType: "sales",
         areaServed: "IN",
-        availableLanguage: ["en", "hi"],
+        availableLanguage: ["en"],
       })),
     }),
     address: { "@type": "PostalAddress", ...b.office },
@@ -39,6 +39,10 @@ export function businessSchema() {
     ...(b.mapsUrl && { hasMap: b.mapsUrl }),
     ...(b.hours && { openingHoursSpecification: hoursSpec(b.hours) }),
     ...(b.foundingYear && { foundingDate: String(b.foundingYear) }),
+    ...(b.gstin && { taxID: b.gstin }),
+    ...(b.sameAs?.length && { sameAs: b.sameAs }),
+    // Supplies across India (owner via user, 2026-12-09).
+    areaServed: { "@type": "Country", name: "India" },
     ...(b.serviceArea.length > 0 && {
       areaServed: b.serviceArea.map((name) => ({ "@type": "City", name })),
     }),

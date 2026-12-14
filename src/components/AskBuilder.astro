@@ -1,0 +1,394 @@
+---
+/**
+ * "Material short? Send us the size." The Home hero's main tool (ADHD run,
+ * 2026-12-07): the buyer taps what they need, writes size, grade and quantity
+ * the way they would on the phone, and it opens WhatsApp with the message ready.
+ * The message always asks us to confirm: the site never claims stock or a price.
+ *
+ * Without JavaScript it is still a working form: GET to wa.me with `text`
+ * set to what they typed. With JavaScript (src/scripts/site.ts, setupAsk) the
+ * item, "needed by" and the job from a tile join the message, a preview shows
+ * it word for word on wide screens, and the hint follows the item.
+ */
+import Icon from "./Icon.astro";
+import { business, formatPhone, telHref, askHref } from "../lib/business";
+import { askItems, needByOptions, popularSizes } from "../data/home";
+import { showUnconfirmed } from "../lib/flags";
+
+const number = business.whatsapp.replace(/^\+/, "");
+// One-tap size chips come from the popular-sizes list, which the owner hasn't
+// confirmed yet: preview builds show them marked, production shows none.
+const sizesFor = (names: string[]) => popularSizes.filter((r) => names.includes(r.item) && (r.confirmed || showUnconfirmed));
+---
+
+<form class="ask" action={`https://wa.me/${number}`} method="get" target="_blank" data-ask aria-labelledby="ask-title">
+  <p class="ask-title" id="ask-title">Tell us what you need</p>
+  <p class="ask-sub">Write it as you would on the phone. We check stock and reply on WhatsApp with today’s rate.</p>
+
+  <fieldset class="ask-items">
+    <legend class="ask-step">Select the product</legend>
+    <div class="ask-choices">
+      {
+        askItems.map((it) => (
+          <label class="choice">
+            <input type="radio" name="item" value={it.label} data-hint={it.hint} data-id={it.id} />
+            <span>{it.label}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <label class="ask-step" for="ask-details">Size, grade and quantity</label>
+  <input
+    class="ask-input"
+    id="ask-details"
+    maxlength="400"
+    name="text"
+    type="text"
+    autocomplete="off"
+    enterkeyhint="send"
+    placeholder="Item, size and quantity"
+    data-ask-details
+    aria-describedby="ask-error"
+  />
+  <p class="ask-error" id="ask-error" hidden data-ask-error>Tap what you need, or write the size first.</p>
+  {
+    askItems.map((it) => {
+      const rows = sizesFor(it.sizes);
+      return (
+        rows.length > 0 && (
+          <ul class="ask-sizes" data-ask-sizes={it.id} hidden aria-label={`Popular ${it.label.toLowerCase()} sizes`}>
+            {rows.map((r) => (
+              <li>
+                <button type="button" class:list={["size", { unconfirmed: !r.confirmed }]} data-size={`${r.item} ${r.grade}, ${r.sizes}`} translate="no">
+                  {r.sizes}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )
+      );
+    })
+  }
+
+  <fieldset class="ask-needby">
+    <legend class="ask-step">Required by</legend>
+    <div class="ask-choices">
+      {
+        needByOptions.map((n) => (
+          <label class="choice small">
+            <input type="radio" name="needby" value={n} />
+            <span>{n}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="ask-preview" hidden data-ask-preview-wrap>
+    <p class="ask-step">Your message</p>
+    <output class="bubble" for="ask-details" aria-live="off" data-ask-preview></output>
+  </div>
+
+  <div class="ask-actions">
+    <button class="btn btn-primary" type="submit">
+      <Icon name="chat" />
+      <span>Send on WhatsApp</span>
+    </button>
+    <a class="btn btn-secondary" href={telHref(business.phones.primary)}>
+      <Icon name="phone" />
+      <span>{`Call\u00A0${formatPhone(business.phones.primary)}`}</span>
+    </a>
+  </div>
+  <p class="ask-alt">
+    <a href={askHref({ details: "I'll send a photo of my list." })} rel="noopener">Send a photo of your list</a>
+    <a class="ask-lookup" href="/search/">Look up a size or grade</a>
+  </p>
+</form>
+
+<style>
+  .ask {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); /* fits the screen at 200% browser text (audit 12 Dec) */
+    gap: var(--s-2);
+    max-width: 34rem;
+    padding: var(--s-4) var(--s-3) var(--s-3);
+    border-radius: var(--r-lg); /* round 5b: soft corners (owner) */
+    border-top: 0;
+    background: rgb(22 28 36 / 0.94); /* graphite-raised over the dusk photo */
+    color: var(--white);
+  }
+  @media (min-width: 48rem) {
+    .ask {
+      padding: var(--s-4);
+    }
+  }
+  .ask-title {
+    text-wrap: balance;
+    font-weight: 600;
+    font-size: var(--text-heading);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .ask-sub {
+    color: var(--steel-100);
+    text-wrap: pretty;
+    font-size: var(--text-body); /* was 14px: too small on a phone (owner, 2026-12-08) */
+    margin-top: calc(-1 * var(--s-1));
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .ask-step {
+    display: block;
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-label);
+    font-weight: 600;
+  }
+  .ask-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .choice {
+    position: relative;
+  }
+  /* Phones: item chips two to a row, full width, so the card is three rows shorter
+     and Send on WhatsApp sits near the first screen (round-4 saliency audit). */
+  @media (max-width: 47.99rem) {
+    .ask-items .ask-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ask-items .choice span {
+      width: 100%;
+      padding-block: 0.375rem;
+      line-height: 1.2;
+    }
+  }
+  /* The radio is a transparent layer over the chip, so its own focus ring is the one you see. */
+  .choice input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    appearance: none;
+    border-radius: var(--r-pill);
+    background: transparent;
+    cursor: pointer;
+  }
+  .choice span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 1.5px solid var(--steel-400);
+    border-radius: var(--r-pill);
+    color: var(--white);
+    font-size: var(--text-label);
+    font-weight: 600;
+    transition:
+      background-color var(--dur-press) var(--ease-out),
+      border-color var(--dur-press) var(--ease-out),
+      transform var(--dur-press) var(--ease-out);
+  }
+  .choice:active span {
+    transform: scale(0.97);
+  }
+  /* Selected is white on the graphite card: orange marks the Send button only (audit 12 Dec). */
+  .choice input:checked + span {
+    background: var(--white);
+    border-color: var(--white);
+    color: var(--graphite);
+  }
+  .choice input:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .choice:hover input:not(:checked) + span {
+      border-color: var(--white);
+    }
+  }
+  /* A label is a grid child: the grid gap already spaces it, so it sits tight on its input. */
+  label.ask-step {
+    margin-bottom: calc(0.5rem - var(--s-2));
+  }
+  .ask-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 var(--s-2);
+    border: 1.5px solid var(--steel-400);
+    border-radius: var(--r-sm);
+    background: var(--graphite);
+    color: var(--white);
+    font: inherit;
+    font-size: var(--text-body);
+  }
+  .ask-input::placeholder {
+    color: var(--steel-100);
+    opacity: 0.8;
+  }
+  .ask-input:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .ask-sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: -0.25rem;
+  }
+  .ask-sizes[hidden] {
+    display: none;
+  }
+  .size {
+    position: relative;
+    touch-action: manipulation;
+    transition:
+      transform var(--dur-press) var(--ease-out),
+      background-color var(--dur-press) var(--ease-out);
+    min-height: 36px;
+    padding: 0 0.625rem;
+    border: 1px solid var(--steel-400);
+    border-radius: var(--r-pill);
+    background: var(--graphite);
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+  .size::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  .size:active {
+    transform: scale(0.97);
+  }
+  .size[aria-pressed="true"] {
+    background: var(--white);
+    border-color: var(--white);
+    color: var(--graphite);
+  }
+  .size.unconfirmed {
+    outline: 1.5px dashed var(--orange);
+    outline-offset: 2px;
+  }
+  .ask-preview[hidden] {
+    display: none;
+  }
+  .bubble {
+    display: block;
+    padding: var(--s-2);
+    border-radius: var(--r-sm);
+    background: var(--graphite);
+    color: var(--steel-100);
+    font-size: var(--text-small);
+    line-height: 1.45;
+    white-space: pre-line;
+    text-wrap: pretty;
+  }
+  .ask-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: var(--s-1);
+  }
+  /* Send is the page's main action (round 5b saliency): full width, the one button
+     height (audit 12 Dec), a pressed-paint edge; Call sits under it as the outline secondary. */
+  .ask-actions .btn {
+    width: 100%;
+  }
+  .ask-actions .btn-primary {
+    font-size: 1.125rem;
+    font-weight: 600;
+    justify-content: center;
+    box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.45);
+  }
+  .ask-actions .btn-primary:active {
+    box-shadow: 0 4px 10px -6px rgb(0 0 0 / 0.45);
+  }
+  /* Phones: the composer is taller than a short screen, so Send sticks to the bottom
+     edge while the card is in view and is never a scroll away (review 2026-12-12).
+     display: contents makes Send a child of the tall form, the box sticky needs. */
+  @media (max-width: 47.99rem) {
+    .ask-actions {
+      display: contents;
+    }
+    /* A focused field scrolls clear of the sticky Send (52px + its 8px edge + room). */
+    .ask :is(input, textarea, select) {
+      scroll-margin-bottom: 6rem;
+    }
+    .ask-actions .btn-primary {
+      position: sticky;
+      bottom: calc(var(--s-2) + env(safe-area-inset-bottom, 0px));
+      z-index: 2;
+      margin-top: var(--s-1);
+      box-shadow: 0 0 0 6px rgb(22 28 36 / 0.94), 0 10px 24px -10px rgb(0 0 0 / 0.45);
+    }
+  }
+  /* The card is graphite: the secondary takes its on-dark look (base.css). */
+  .ask .btn-secondary {
+    border-color: rgb(255 255 255 / 0.6);
+    color: var(--white);
+  }
+  .ask .btn-secondary:active {
+    background: rgb(255 255 255 / 0.12);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ask .btn-secondary:hover {
+      background: rgb(255 255 255 / 0.12);
+    }
+  }
+  .ask-alt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
+    font-size: var(--text-body);
+    color: var(--steel-100);
+  }
+  .ask-alt a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--white);
+    text-underline-offset: 0.2em;
+    transition: opacity var(--dur-press) var(--ease-out);
+  }
+  .ask-alt a:active {
+    opacity: 0.6;
+  }
+  /* An empty send asks for something first: a line, not colour alone. */
+  .ask-error {
+    color: var(--orange);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+  .ask-error[hidden] {
+    display: none;
+  }
+  .ask-input[aria-invalid="true"] {
+    border-color: var(--orange-press);
+    box-shadow: inset 0 0 0 1.5px var(--orange-press);
+  }
+  @media (forced-colors: active) {
+    .choice input:checked + span {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+  /* Gate (2026-12-08): the card is graphite, so its focus ring is orange, 3px. */
+  .ask :global(:focus-visible) {
+    outline: 3px solid var(--orange);
+    outline-offset: 3px;
+  }
+  /* Round 9: desktop has the search box under this card; one way in is enough. */
+  @media (min-width: 64rem) { .ask-alt .ask-lookup { display: none; } }
+</style>

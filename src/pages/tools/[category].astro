@@ -1,0 +1,94 @@
+---
+/**
+ * One page per live tool category, from src/data/categories.ts. Targets the
+ * category search ("welding consumables dealer in Bhopal"); brand names appear
+ * in the text only. No brand pages, and no brand in any URL or title.
+ */
+import Base from "../../layouts/Base.astro";
+import HubHero from "../../components/HubHero.astro";
+import Icon from "../../components/Icon.astro";
+import { whatsappHref } from "../../lib/business";
+import SpecsBar from "../../components/SpecsBar.astro";
+import BrandsWeStock from "../../components/BrandsWeStock.astro";
+import { toolCategories, type Category } from "../../data/categories";
+import { showUnconfirmed } from "../../lib/flags";
+
+export function getStaticPaths() {
+  return toolCategories()
+    .filter((c) => c.live)
+    .map((c) => ({ params: { category: c.slug }, props: { c } }));
+}
+const { c } = Astro.props as { c: Category };
+const items = c.items.filter((i) => i.confirmed || showUnconfirmed);
+const specs = c.specs;
+// One photo per range (unslop: every range page shows what it sells).
+// AI placeholders (Gemini, 2026-12-11), logged in TEMP-PHOTOS.md: replace with the owner's photos before launch.
+const photoOf: Record<string, "ai-oils" | "ai-cutting" | "ai-welding" | "ai-measuring"> = {
+  "oils-lubricants": "ai-oils", "cutting-tools": "ai-cutting", "welding-consumables": "ai-welding", "measuring-tools": "ai-measuring",
+};
+const photo = photoOf[c.slug] ?? "ai-cutting";
+// The signature stamp: one code per range (user, 2026-12-11).
+const stampOf: Record<string, string> = { "oils-lubricants": "VG 68", "cutting-tools": "HSS", "welding-consumables": "E6013", "measuring-tools": "300 mm" };
+const stamp = stampOf[c.slug];
+// Columns = cards (items + "Not listed"), at most 4. Set at build so the grid never re-flows
+// while a slow connection streams the cards in (CLS, review 2026-12-12).
+const cards = Math.min(items.length + 1, 4);
+---
+
+<Base
+  title={`${c.name} supplier in Bhopal | Focal Enterprises`}
+  description={c.description}
+  pageName={c.name}
+  overlay
+  crumbs={[
+    { name: "Tools & consumables", path: "/tools/" },
+    { name: c.name, path: `/tools/${c.slug}/` },
+  ]}
+>
+  <HubHero photo={photo} title={c.name} lead={`${c.line.replace(/\.$/, "")}.`} page={c.name} stamp={stamp} compact />
+  <section class="section items" aria-labelledby="items-title">
+    <div class="container">
+      <h2 id="items-title" class="display">What we hold</h2>
+      <ul class="item-grid" data-cards={cards}>
+        {
+          items.map((i) => (
+            <li class:list={["item-card", { unconfirmed: !i.confirmed }]}>
+              <span class="item-name">{i.name}<span class="visually-hidden">.</span></span>
+              <a class="item-ask" data-pagefind-ignore href={whatsappHref(c.name, `Please share the size and rate for ${i.name}.`)} rel="noopener">
+                Ask for size and rate
+                <Icon name="arrow-right" size={20} />
+              </a>
+            </li>
+          ))
+        }
+        <li class="item-card item-more">
+          <span class="item-name">Not listed? Ask on WhatsApp</span>
+          <span class="item-note">Tell us the tool and the size, and we confirm stock today.</span>
+          <a class="btn btn-secondary" data-pagefind-ignore href={whatsappHref(c.name, "I could not find the item I need on this page.")} rel="noopener">
+            <Icon name="chat" />
+            <span>WhatsApp</span>
+          </a>
+        </li>
+      </ul>
+      {c.slug === "welding-consumables" && <p class="guide-link"><a href="/guides/welding-electrode-selection/">E6013 or E7018? Read the electrode guide</a></p>}
+    </div>
+  </section>
+  {specs.length > 0 && <SpecsBar specs={specs} />}
+  <BrandsWeStock slug={c.slug} />
+</Base>
+
+<style>
+  /* Items as cards: one grid whatever the count, closed by the "Not listed" card. */
+  .item-grid { list-style: none; padding: 0; margin: var(--s-4) 0 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  /* auto-fill with a floor of 1/n of the row: at most n columns, decided by width alone. */
+  .item-grid[data-cards="1"] { grid-template-columns: minmax(0, 1fr); }
+  .item-grid[data-cards="2"] { grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 17rem), (100% - var(--s-2)) / 2), 1fr)); }
+  .item-grid[data-cards="3"] { grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 17rem), (100% - 2 * var(--s-2)) / 3), 1fr)); }
+  .item-card { display: grid; align-content: start; gap: var(--s-2); padding: var(--s-3); border: 1px solid var(--steel-400); border-radius: var(--r-md); background: var(--white); }
+  .item-name { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; line-height: 1.2; }
+  .item-ask { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+  .item-more { background: var(--steel-100); border-style: dashed; justify-items: start; }
+  .item-note { color: var(--steel-600); }
+  .guide-link { margin-top: var(--s-3); }
+  .guide-link a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

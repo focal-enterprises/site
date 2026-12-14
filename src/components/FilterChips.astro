@@ -1,0 +1,64 @@
+---
+/**
+ * Filter chips for a catalogue list (round 6, Dribbble research: "filter chips on
+ * the catalogue pages"). Shown only with JavaScript (they start `hidden`); without
+ * it the whole list is simply there. Items carry data-tags="a b c"; "All" clears.
+ * site.ts (setupFilters) toggles aria-pressed, hides non-matching items and says
+ * how many are shown in a polite status line.
+ */
+interface Props {
+  label: string;
+  /** CSS selector of the list whose <li data-tags> items are filtered. */
+  target: string;
+  options: { value: string; label: string }[];
+}
+const { label, target, options } = Astro.props;
+---
+
+<div data-pagefind-ignore class="filters" role="group" aria-label={label} data-filters={target} hidden>
+  <button type="button" class="fchip" data-filter="" aria-pressed="true">All</button>
+  {options.map((o) => <button type="button" class="fchip" data-filter={o.value} aria-pressed="false">{o.label}</button>)}
+  <span class="visually-hidden" role="status" data-filter-status></span>
+</div>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+    margin-top: var(--s-4);
+  }
+  /* Keep the row's space before the script shows it, so the list below never jumps (panel review, layout shift). */
+  .filters[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+  .fchip {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1.5px solid var(--steel-400);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-press) var(--ease-out),
+      border-color var(--dur-press) var(--ease-out),
+      opacity var(--dur-press) var(--ease-out);
+  }
+  /* Selected is graphite, not orange: orange marks actions only (audit 12 Dec). */
+  .fchip[aria-pressed="true"] {
+    background: var(--graphite);
+    border-color: var(--graphite);
+    color: var(--white);
+  }
+  .fchip:focus-visible {
+    outline: 3px solid var(--graphite);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    .fchip[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
+</style>

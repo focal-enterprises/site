@@ -1,102 +1,114 @@
 ---
 /**
- * Internal reference for tokens and components. noindex and kept out of the
- * sitemap; screenshots of it are part of every pull request's checks.
+ * Internal reference for the design system in DESIGN.md: colour, type,
+ * buttons, chips, concentric corners, the spec table and form fields.
+ * noindex and kept out of the sitemap.
  */
 import Base from "../layouts/Base.astro";
 import ContactActions from "../components/ContactActions.astro";
+import Icon from "../components/Icon.astro";
 import { concentric } from "../lib/radius";
 
 const swatches = [
-  ["--ink", "Ink"],
-  ["--ink-muted", "Ink muted"],
-  ["--paper", "Paper"],
-  ["--panel", "Panel"],
-  ["--panel-strong", "Panel strong"],
-  ["--rule", "Rule"],
-  ["--accent", "Accent"],
-  ["--accent-strong", "Accent strong"],
-  ["--accent-text", "Accent text"],
+  ["--graphite", "Graphite", "Dark ground; text on light"],
+  ["--graphite-raised", "Graphite raised", "Menu rows, pressed states on dark"],
+  ["--steel-100", "Steel 100", "Quiet light ground"],
+  ["--steel-400", "Steel 400", "Muted text on graphite; rules on white"],
+  ["--steel-600", "Steel 600", "Muted text on white"],
+  ["--white", "White", "Main light ground"],
+  ["--orange", "Marking orange", "The one accent: primary action, enquiry wall"],
 ];
-const sizes = ["--text-3xl", "--text-2xl", "--text-xl", "--text-lg", "--text-md", "--text-sm", "--text-xs"];
-const radiusExamples = [
-  { outer: 12, border: 1, padding: 4, cls: "p4" },
-  { outer: 12, border: 1, padding: 8, cls: "p8" },
-  { outer: 12, border: 1, padding: 16, cls: "p16" },
-  { outer: 12, border: 1, padding: 24, cls: "p24" },
+const type = [
+  ["stencil", "Manrope 800", "Standards poster"],
+  ["display", "Manrope 800", "Section headlines"],
+  ["heading", "Manrope 700", "Card and item headings"],
+  ["lead", "Manrope 400", "One-line support under a headline"],
+  ["body", "Manrope 400", "Everything people read"],
+  ["data", "IBM Plex Mono 400", "Sizes, grades, standards, codes"],
 ];
+const radii = [4, 8, 16, 24].map((padding) => ({
+  padding,
+  inner: concentric({ outer: 12, border: 1, padding, own: 4 }),
+}));
 ---
 
 <Base
   title="Style guide | Focal Enterprises"
-  description="Internal style guide for the Focal Enterprises website: colours, type scale, spacing, concentric corner radii and the contact buttons used on every page."
+  description="Internal style guide for the Focal Enterprises website: colours, type, buttons, chips, concentric corners and the form fields used across all of its pages."
   pageName="style guide"
   crumbs={[{ name: "Style guide", path: "/styleguide/" }]}
   noindex
 >
   <div class="container guide">
-    <h1>Style guide</h1>
+    <h1 class="display">Style guide</h1>
+    <p class="lead muted">The system lives in <code class="data">DESIGN.md</code>; this page shows it built.</p>
 
-    <section>
-      <h2>Colour</h2>
+    <section aria-labelledby="sg-colour">
+      <h2 id="sg-colour">Colour</h2>
       <ul class="swatches">
         {
-          swatches.map(([token, label]) => (
+          swatches.map(([token, name, use]) => (
             <li>
-              <span class={`chip sw${token}`} />
-              <span>{label}</span>
-              <code class="mono">{token}</code>
+              <span class:list={["chipcolor", token.slice(2)]} />
+              <span class="sw-name">{name}</span>
+              <code class="data">{token}</code>
+              <span class="muted">{use}</span>
             </li>
           ))
         }
       </ul>
     </section>
 
-    <section>
-      <h2>Type</h2>
-      {
-        sizes.map((s) => (
-          <p class={`ts${s}`}>
-            MS plate 12 mm, IS 2062 E250 BR <code class="mono">{s}</code>
-          </p>
-        ))
-      }
-      <table class="figures">
-        <caption>Tabular figures line up</caption>
-        <thead>
-          <tr><th scope="col">Thickness</th><th scope="col">Weight per m²</th></tr>
-        </thead>
-        <tbody>
-          <tr><td class="mono">6 mm</td><td>47.10 kg</td></tr>
-          <tr><td class="mono">10 mm</td><td>78.50 kg</td></tr>
-          <tr><td class="mono">25 mm</td><td>196.25 kg</td></tr>
-        </tbody>
-      </table>
-      <p class="small">Weight = thickness (mm) × 7.85 kg per m² per mm, the standard density figure for carbon steel.</p>
-    </section>
-
-    <section>
-      <h2>Concentric corners</h2>
-      <p class="prose">Outer 12 px, border 1 px. Inner radius from <code class="mono">concentric()</code>; at 24 px padding the inner element takes its own radius.</p>
-      <div class="radii">
+    <section aria-labelledby="sg-type">
+      <h2 id="sg-type">Type</h2>
+      <ul class="type">
         {
-          radiusExamples.map((r) => {
-            const inner = concentric({ ...r, own: 6 });
-            return (
-              <div class={`surface demo ${r.cls}`} data-roomy={r.padding >= 2 * r.outer ? "" : undefined}>
-                <div class="inner concentric">
-                  <span class="mono">pad {r.padding} → r {inner}</span>
-                </div>
-              </div>
-            );
-          })
+          type.map(([role, face, use]) => (
+            <li>
+              <code class="data">{role}</code>
+              <span class="muted">{face}: {use}</span>
+              <p class:list={["sample", `t-${role}`]}>
+                {role === "data" ? "IS 2062 E250 BR · 10 × 2500 × 6300 mm" : role === "stencil" ? "Steel plate" : "Plate in stock, cut to your size ₹"}
+              </p>
+            </li>
+          ))
         }
-      </div>
+      </ul>
     </section>
 
-    <section>
-      <h2>Contact buttons</h2>
+    <section aria-labelledby="sg-buttons">
+      <h2 id="sg-buttons">Buttons and chips</h2>
+      <div class="row">
+        <a class="btn btn-primary" href="#sg-buttons"><span>Primary</span></a>
+        <a class="btn btn-secondary" href="#sg-buttons"><span>Secondary</span></a>
+        <a class="btn btn-ghost" href="#sg-buttons"><span>Ghost</span></a>
+      </div>
+      <div class="row on-dark pad">
+        <a class="btn btn-primary" href="#sg-buttons"><span>Primary</span></a>
+        <a class="btn btn-secondary" href="#sg-buttons"><span>Secondary on dark</span></a>
+        <ul class="chips"><li class="chip">IS 2062</li><li class="chip">E250</li><li class="chip">Addison</li></ul>
+      </div>
+      <div class="row on-orange pad">
+        <a class="btn btn-dark" href="#sg-buttons"><span>Send</span></a>
+        <a class="btn btn-secondary" href="#sg-buttons"><Icon name="chat" /><span>WhatsApp</span></a>
+      </div>
       <ContactActions page="style guide" />
+    </section>
+
+    <section aria-labelledby="sg-radius">
+      <h2 id="sg-radius">Concentric corners</h2>
+      <p class="muted">Outer 12 px, 1 px border. Inner = outer − border − padding, never below 6 px, easing back to its own 4 px between 12 and 24 px of padding (<code class="data">--concentric()</code>, <code class="data">radius.ts</code>).</p>
+      <ul class="radii">
+        {
+          radii.map((r) => (
+            <li class:list={["outer", `pad-${r.padding}`]}>
+              <span class="inner">
+                <span class="data">pad {r.padding} → {r.inner} px</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
     </section>
   </div>
 </Base>
@@ -104,97 +116,106 @@ const radiusExamples = [
 <style>
   .guide {
     display: grid;
-    gap: var(--space-7);
-    padding-block: var(--space-6) var(--space-8);
-  }
-  h1 {
-    font-size: var(--text-3xl);
+    gap: var(--s-8);
+    padding-block: var(--s-12) var(--s-12);
   }
   h2 {
-    font-size: var(--text-xl);
-    margin-bottom: var(--space-4);
+    font-size: var(--text-heading);
+    margin-bottom: var(--s-3);
   }
-  .swatches {
-    list-style: none;
-    padding: 0;
+  .swatches,
+  .type,
+  .radii {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-    gap: var(--space-3);
+    gap: var(--s-2);
+    padding: 0;
+    list-style: none;
   }
   .swatches li {
     display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: var(--space-3);
+    grid-template-columns: 3rem minmax(0, 12rem) minmax(0, 12rem) minmax(0, 1fr);
+    gap: var(--s-2);
     align-items: center;
-    font-size: var(--text-sm);
   }
-  .swatches code {
-    grid-column: 2;
-    color: var(--ink-muted);
+  @media (max-width: 47.99rem) {
+    .swatches li {
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
   }
-  .chip {
-    grid-row: span 2;
-    width: var(--space-7);
-    height: var(--space-7);
-    border-radius: var(--radius-2);
-    border: 1px solid var(--rule);
+  .chipcolor {
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--steel-400);
   }
-  .figures {
-    margin-top: var(--space-5);
-    border-collapse: collapse;
-    font-size: var(--text-sm);
+  .graphite { background: var(--graphite); }
+  .graphite-raised { background: var(--graphite-raised); }
+  .steel-100 { background: var(--steel-100); }
+  .steel-400 { background: var(--steel-400); }
+  .steel-600 { background: var(--steel-600); }
+  .white { background: var(--white); }
+  .orange { background: var(--orange); }
+  .sw-name { font-weight: 600; }
+  .type li {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: var(--s-2);
+    border-bottom: 1px solid var(--steel-100);
   }
-  .figures caption {
-    text-align: left;
-    color: var(--ink-muted);
-    padding-bottom: var(--space-2);
+  .t-stencil {
+    font-family: var(--font-stencil);
+    font-size: var(--text-hero);
+    text-transform: uppercase;
+    line-height: 1;
   }
-  .figures th,
-  .figures td {
-    text-align: right;
-    padding: var(--space-2) var(--space-4);
-    border-bottom: 1px solid var(--rule);
+  .t-display {
+    font-family: var(--font-display);
+    font-weight: 780;
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
   }
-  .figures th:first-child,
-  .figures td:first-child {
-    text-align: left;
+  .t-heading {
+    font-family: var(--font-display);
+    font-weight: 740;
+    font-size: var(--text-heading);
   }
-  .small {
-    margin-top: var(--space-3);
-    font-size: var(--text-xs);
-    color: var(--ink-muted);
+  .t-lead { font-size: var(--text-lead); }
+  .t-data {
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
   }
-  .radii {
+  .row {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: var(--s-2);
   }
-  /* One class per token: inline style attributes are blocked by the CSP. */
-  .sw--ink { background: var(--ink); }
-  .sw--ink-muted { background: var(--ink-muted); }
-  .sw--paper { background: var(--paper); }
-  .sw--panel { background: var(--panel); }
-  .sw--panel-strong { background: var(--panel-strong); }
-  .sw--rule { background: var(--rule); }
-  .sw--accent { background: var(--accent); }
-  .sw--accent-strong { background: var(--accent-strong); }
-  .sw--accent-text { background: var(--accent-text); }
-  .ts--text-3xl { font-size: var(--text-3xl); }
-  .ts--text-2xl { font-size: var(--text-2xl); }
-  .ts--text-xl { font-size: var(--text-xl); }
-  .ts--text-lg { font-size: var(--text-lg); }
-  .ts--text-md { font-size: var(--text-md); }
-  .ts--text-sm { font-size: var(--text-sm); }
-  .ts--text-xs { font-size: var(--text-xs); }
-  .demo { --outer-r: 12px; --outer-bw: 1px; --own-r: 6px; }
-  .p4 { --outer-pad: 4px; }
-  .p8 { --outer-pad: 8px; }
-  .p16 { --outer-pad: 16px; }
-  .p24 { --outer-pad: 24px; }
+  .pad {
+    padding: var(--s-3);
+    border-radius: var(--r-md);
+  }
+  .radii {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+  .outer {
+    border: 1px solid var(--graphite);
+    border-radius: 12px;
+    background: var(--steel-100);
+  }
   .inner {
-    background: var(--panel-strong);
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--text-xs);
+    display: grid;
+    place-items: center;
+    min-height: 6rem;
+    background: var(--graphite);
+    color: var(--white);
   }
+  .pad-4 { padding: 4px; }
+  .pad-8 { padding: 8px; }
+  .pad-16 { padding: 16px; }
+  .pad-24 { padding: 24px; }
+  .pad-4 .inner { border-radius: 7px; border-radius: --concentric(12, 4, 1, 4); }
+  .pad-8 .inner { border-radius: 6px; border-radius: --concentric(12, 8, 1, 4); }
+  .pad-16 .inner { border-radius: 5.33px; border-radius: --concentric(12, 16, 1, 4); }
+  .pad-24 .inner { border-radius: 4px; border-radius: --concentric(12, 24, 1, 4); }
 </style>

@@ -1,0 +1,128 @@
+---
+/**
+ * Top of a hub page. Its photo carries the same view-transition name as the
+ * counter card on Home, so the card's photo grows into this header (300ms).
+ */
+import Photo from "./Photo.astro";
+import ContactActions from "./ContactActions.astro";
+import photos from "../data/photos.json";
+
+interface Props {
+  photo: keyof typeof photos;
+  title: string;
+  lead: string;
+  page: string;
+  /** Range pages: a smaller, proportionate heading. */
+  compact?: boolean;
+  /** A grade or size stamp pressed onto the photo (range pages). */
+  stamp?: string;
+}
+const { photo: slot, title, lead, page, compact = false, stamp } = Astro.props;
+// The photo is cover-cropped, so on a phone (box about 30rem tall) the file has to be as wide as
+// box height x photo shape, not the screen width. `sizes` says so, and the browser picks a file
+// with enough pixels at the phone's pixel ratio. Heights mirror the min-heights in the style block.
+const shape = photos[slot].width / photos[slot].height;
+const phoneH = (compact ? 26 : 30) * 16 * 1.08; // 1.08: the text can make the box a little taller than its minimum
+const deskH = compact ? "max(26rem, 48vh)" : "max(28rem, 58vh)";
+const sizes = `(max-width: 47.99rem) ${Math.round(phoneH * shape)}px, max(100vw, calc(${deskH} * ${shape.toFixed(3)}))`;
+// Phones get a centred square crop instead (Photo's phoneSquare): the box is about as tall as it
+// is wide there, so the square fills it at the box's larger side and carries no unseen width.
+const phoneSquare = { sizes: `max(100vw, ${Math.round(phoneH)}px)`, widths: [480, 720, 960, 1080, 1200, 1440], quality: 32 };
+// 32, not the desktop 50: on a phone the photo sits under a scrim that darkens most of it, so the softer encode does not show.
+---
+
+<section class:list={["hub-hero", "over-photo", `hub-photo-${slot}`, { compact }]} aria-labelledby="hub-title">
+  <!-- Temporary photo (TEMP-PHOTOS.md) -->
+  <Photo name={slot} sizes={sizes} widths={[640, 960, 1280, 1600, 1920, 2400]} priority quality={50} phoneSquare={phoneSquare} class="hub-photo" alt="" />
+  {stamp && <span class="hub-stamp" translate="no">{stamp}</span>}
+  <div class="hub-scrim" aria-hidden="true"></div>
+  <div class="container hub-body">
+    <h1 id="hub-title" class="display hub-title">{title}</h1>
+    <p class="lead hub-lead">{lead}</p>
+    <div class="hub-actions"><ContactActions page={page} enquire /></div>
+  </div>
+</section>
+
+<style>
+  .hub-hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: max(28rem, 58svh); /* room for a two-line title in the fallback font too, so the page below never shifts */
+    color: var(--white);
+    isolation: isolate;
+    overflow: clip;
+  }
+  .hub-hero :global(.hub-photo) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hub-photo-steel :global(.hub-photo) {
+    view-transition-name: hub-steel;
+  }
+  .hub-photo-tools :global(.hub-photo) {
+    view-transition-name: hub-tools;
+  }
+  .hub-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* Lighter than before so the photo reads; the text sits low where the scrim is darkest (white on it stays above 4.5:1). A short top band keeps the breadcrumbs readable over bright skies. */
+    background:
+      linear-gradient(to bottom, rgb(11 14 18 / 0.78), rgb(11 14 18 / 0.4) 22%, transparent 36%),
+      linear-gradient(to top, rgb(11 14 18 / 0.84), rgb(11 14 18 / 0.62) 55%, rgb(11 14 18 / 0.36));
+  }
+  .hub-body {
+    display: grid;
+    gap: var(--s-3);
+    padding-block: calc(var(--header-h) + var(--s-6)) var(--s-6);
+  }
+  .hub-title {
+    font-size: clamp(2.25rem, 1rem + 4.4vw, 5.5rem);
+    line-height: 1.02;
+  }
+  .hub-lead {
+    color: var(--steel-100);
+  }
+  .hub-actions {
+    display: block;
+    margin-top: var(--s-1);
+  }
+  .compact .hub-title {
+    font-size: clamp(2rem, 1.2rem + 2.6vw, 3.5rem);
+  }
+  .compact {
+    min-height: max(26rem, 48svh);
+  }
+  .compact .hub-body {
+    padding-top: calc(var(--header-h) + var(--s-8) + var(--s-4));
+  }
+  .hub-stamp {
+    position: absolute;
+    right: var(--s-3);
+    top: calc(var(--header-h) + var(--s-3));
+    z-index: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    color: var(--white);
+    background: rgb(11 14 18 / 0.86);
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    transform: rotate(-3deg);
+  }
+  @media (max-width: 47.99rem) { .hub-stamp { display: none; } .hub-hero { min-height: 30rem; } .compact { min-height: 26rem; } }
+  /* Round 11: the same orange rule as Home, drawn once. */
+
+  .hub-title { order: 0; } .hub-lead { order: 2; } .hub-actions { order: 3; }
+  @media (prefers-reduced-motion: no-preference) {
+  }
+</style>

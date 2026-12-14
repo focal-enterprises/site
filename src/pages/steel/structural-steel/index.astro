@@ -1,0 +1,56 @@
+---
+/** Structural steel (plan): beams, columns, channels and angles to IS 808. Confirmed facts only. */
+import Base from "../../../layouts/Base.astro";
+import HubHero from "../../../components/HubHero.astro";
+import BeamGauge from "../../../components/BeamGauge.astro";
+import BrandsWeStock from "../../../components/BrandsWeStock.astro";
+import SpecCard from "../../../components/SpecCard.astro";
+import "../../../styles/prose.css";
+const page = "Structural steel";
+const faq = [
+  { q: "Which standard do your beams and channels follow?", a: "IS 808, the Indian Standard for the dimensions of hot rolled beams, columns, channels and angles. The steel itself is to IS 2062." },
+  { q: "What do ISMB, ISMC and ISA mean?", a: "ISMB is an Indian Standard medium-weight beam, ISMC an Indian Standard medium-weight channel, and ISA an Indian Standard angle. The number after it is the depth or leg size in millimetres." },
+  { q: "Do I get a mill test certificate?", a: "Yes. Every supply comes with the mill test certificate from the mill that rolled the section." },
+  { q: "What is today’s rate?", a: "Rates change daily with the mills. Send the section, size, length and quantity on WhatsApp and we reply with today’s rate and stock." },
+];
+---
+
+<Base
+  title="ISMB, ISMC and angles | Focal Enterprises, Bhopal"
+  description="Beams, columns, channels and angles to IS 808 from SAIL, Jindal Steel and AM/NS India, with the mill test certificate, supplied across India. Rates on WhatsApp."
+  pageName={page}
+  crumbs={[{ name: "Steel", path: "/steel/" }, { name: page, path: "/steel/structural-steel/" }]}
+  overlay
+  headlineFont="display"
+>
+  <HubHero photo="reg-beams" title="Structural steel" lead="Beams, columns, channels and angles to IS 808, from the mills, with the mill test certificate." page={page} />
+
+  <section class="section prose-page">
+    <div class="container prod-grid">
+    <div class="prose">
+      <h2>What we supply</h2>
+      <ul>
+        <li><strong>Beams (ISMB)</strong> for frames, sheds, mezzanines and machine bases.</li>
+        <li><strong>Columns</strong> for vertical load in structures and sheds.</li>
+        <li><strong>Channels (ISMC)</strong> for purlins, frames, trolleys and supports.</li>
+        <li><strong>Angles (ISA)</strong>, equal and unequal, for bracing, frames and fabrication.</li>
+      </ul>
+      <p>Tell us the section, size, length and quantity, and we confirm what is in the godown today.</p>
+      <h2>IS 808 and IS 2062</h2>
+      <p>IS 808 fixes the shape and dimensions of each section: depth, flange width and thicknesses. The steel the section is rolled from is to IS 2062. Your mill test certificate names both.</p>
+      <h2>Common questions</h2>
+      <div class="faq-acc">{faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
+      <p><a href="/guides/mill-test-certificate/">How to read an MTC</a> · <a href="/steel/ms-plates/">MS plates</a> · <a href="/steel/">All steel</a></p>
+    </div>
+    <SpecCard stamp="IS 808" stampNote="IS 808 sets the sizes of Indian beams, channels and angles." item="Structural steel" page={page} rows={[["Sections", "ISMB, columns, ISMC, ISA"], ["Standard", "IS 808 (steel to IS 2062)"], ["Certificate", "Mill test certificate with every supply"]]} />
+    </div>
+  </section>
+
+  <BeamGauge familyHref="/steel/structural-steel/" />
+  <BrandsWeStock slug="steel" title="Mills we stock" heading="prose" />
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  })} />
+</Base>

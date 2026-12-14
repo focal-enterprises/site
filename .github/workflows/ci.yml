@@ -11,11 +11,13 @@ permissions:
 env:
   ASTRO_TELEMETRY_DISABLED: "1"
   DISABLE_TELEMETRY: "1" # modern-web-guidance
+  DO_NOT_TRACK: "1" # impeccable
 
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The build encodes every photo variant and Lighthouse runs each page three times.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -26,14 +28,44 @@ jobs:
 
       - run: npm ci
 
+      # Astro's encoded images, kept between runs (after npm ci, which clears node_modules):
+      # re-encoding every AVIF/WebP/JPG variant takes several minutes.
+      - name: Restore encoded images
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules/.astro/assets
+          key: astro-images-${{ hashFiles('src/assets/**', 'src/components/Photo.astro', 'src/components/HubHero.astro', 'src/components/FamilyList.astro', 'src/pages/**/*.astro', 'package-lock.json') }}
+          restore-keys: astro-images-
+
       - name: Types, contrast, build, HTML, SEO basics, internal links
         run: npm run ci
+
+      # Saved straight after the build, so a later failing step still keeps the encodes.
+      - name: Save encoded images
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: node_modules/.astro/assets
+          key: astro-images-${{ hashFiles('src/assets/**', 'src/components/Photo.astro', 'src/components/HubHero.astro', 'src/components/FamilyList.astro', 'src/pages/**/*.astro', 'package-lock.json') }}
 
       - name: Legacy web patterns (Google Chrome modern-web-guidance)
         run: npm run check:legacy
 
-      - name: Install Chromium for screenshots
+      - name: Install Chromium for screenshots and the rendered detector
         run: npx playwright install --with-deps chromium
+
+      - name: Impeccable slop detector on rendered pages, desktop and phone (blocking)
+        run: sh scripts/detect-rendered.sh
+
+      - name: Text contrast over photos, measured on the rendered pages (blocking)
+        # Its own port, stopped by process id: `kill %1` does nothing in a
+        # non-interactive shell, which left a server on 4321 and blocked Playwright.
+        run: |
+          npx wrangler dev --port 4323 --ip 127.0.0.1 > /tmp/contrast-wrangler.log 2>&1 &
+          SERVER=$!
+          trap 'kill $SERVER 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:4323/ && break; sleep 1; done
+          BASE_URL=http://127.0.0.1:4323 npm run check:photo-contrast
 
       - name: Pages on phone and desktop (screenshots, axe, console, overflow)
         run: npx playwright test

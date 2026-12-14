@@ -1,0 +1,167 @@
+---
+/**
+ * The enquiry panel. Every Enquire button grows into it: the button and the
+ * panel share a view-transition name, so the same orange element expands along
+ * a slight arc (300ms ease-in-out in, 210ms out) while the page behind is
+ * staged at 40% graphite. Without view transitions or with reduced motion it
+ * simply fades. A modal <dialog>: focus, Esc and the back gesture come free.
+ */
+import EnquiryForm from "./EnquiryForm.astro";
+import Icon from "./Icon.astro";
+import { business, telHref, whatsappHref } from "../lib/business";
+
+interface Props {
+  page: string;
+}
+const { page } = Astro.props;
+---
+
+<dialog id="enquiry-panel" class="panel on-orange" aria-labelledby="enquiry-panel-title" closedby="any">
+  <div class="panel-head">
+    <h2 id="enquiry-panel-title">Send an enquiry</h2>
+    <button class="close" type="button" commandfor="enquiry-panel" command="close" aria-label="Close" data-close>
+      <Icon name="close" size={24} />
+    </button>
+  </div>
+  <div class="talk">
+    <span>Prefer to call?</span>
+    <a class="btn btn-secondary" href={whatsappHref(page)} rel="noopener"><Icon name="chat" /><span>WhatsApp</span></a>
+    <a class="btn btn-secondary" href={telHref(business.phones.primary)}><Icon name="phone" /><span>Call</span></a>
+  </div>
+  <EnquiryForm id="panel" page={page} label="Enquiry details" />
+</dialog>
+
+<style>
+  .panel {
+    width: min(40rem, 100vw - 2 * var(--s-2));
+    max-height: min(100dvh - 2 * var(--s-2), 56rem);
+    margin: auto;
+    padding: var(--s-3) var(--s-3) var(--s-4);
+    border: 0;
+    border-radius: var(--r-lg);
+    overflow: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition:
+      opacity var(--dur-collapse) var(--ease-out),
+      overlay var(--dur-collapse) var(--ease-out),
+      display var(--dur-collapse) var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .panel[open] {
+    opacity: 1;
+    transition-duration: var(--dur-expand);
+    transition-timing-function: var(--ease-out);
+  }
+  @starting-style {
+    .panel[open] {
+      opacity: 0;
+    }
+  }
+  /* Stage the focus: the rest of the page dims to 40% graphite. */
+  .panel::backdrop {
+    background: var(--stage);
+    opacity: 0;
+    transition:
+      opacity var(--dur-collapse) var(--ease-out),
+      overlay var(--dur-collapse) var(--ease-out),
+      display var(--dur-collapse) var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .panel[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--dur-expand);
+  }
+  @starting-style {
+    .panel[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  /* The page behind doesn't scroll while the panel is open
+     (modern-web-guidance: prevent-page-scroll-under-modal-dialog; no root overflow lock). */
+  .panel:modal {
+    overscroll-behavior: contain;
+  }
+  .panel::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .panel-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--s-2);
+    margin-bottom: var(--s-3);
+  }
+  .panel-head h2 {
+    font-size: var(--text-display);
+    font-weight: 600;
+    line-height: var(--leading-display);
+  }
+  /* One tap to a person, even at the moment of hesitation. */
+  .talk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: var(--s-4);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid rgb(18 23 28 / 0.25);
+    font-weight: 600;
+  }
+  .talk span:first-child {
+    margin-right: var(--s-1);
+  }
+  .close {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--hit-min);
+    height: var(--hit-min);
+    margin: -8px 0 0 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--graphite);
+  }
+  .close:active {
+    background: rgb(18 23 28 / 0.1);
+  }
+  @media (max-width: 47.99rem) {
+    .panel {
+      width: 100vw;
+      max-width: none;
+      max-height: none;
+      height: 100dvh;
+      margin: 0;
+      border-radius: 0;
+      padding-top: calc(var(--s-2) + env(safe-area-inset-top));
+      padding-bottom: 0;
+    }
+  }
+
+  /* The grow-from-Enquire morph (set up in src/scripts/site.ts). */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(::view-transition-group(enquiry)) {
+      animation-duration: var(--dur-expand);
+      animation-timing-function: var(--ease-in-out);
+    }
+    /* Arc: a small sideways bulge mid-flight bends the straight path. */
+    :global(::view-transition-image-pair(enquiry)) {
+      animation: enquiry-arc var(--dur-expand) var(--ease-in-out);
+    }
+    :global(html:active-view-transition-type(collapse)::view-transition-group(enquiry)),
+    :global(html:active-view-transition-type(collapse)::view-transition-image-pair(enquiry)) {
+      animation-duration: var(--dur-collapse);
+    }
+    :global(::view-transition-old(enquiry)) {
+      animation-duration: calc(var(--dur-expand) * 0.5);
+    }
+  }
+  @keyframes enquiry-arc {
+    50% {
+      translate: -3vw -4vh;
+    }
+  }
+</style>

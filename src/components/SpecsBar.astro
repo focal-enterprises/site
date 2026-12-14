@@ -1,0 +1,64 @@
+---
+/**
+ * A category's specs bar (Champak's dark stats bar, done calmly): figures from
+ * the owner only; the brand count is counted from brands.json, so it can never
+ * disagree with the list below it. Real numbers are in the HTML; nothing counts up.
+ */
+import type { Spec } from "../data/categories";
+import { showUnconfirmed } from "../lib/flags";
+
+interface Props {
+  specs: Spec[];
+}
+const { specs } = Astro.props;
+const shown = specs.filter((s) => s.confirmed || showUnconfirmed);
+---
+
+{
+  shown.length > 0 && (
+    <section class="specs on-dark" aria-label="At a glance">
+      <dl class="container spec-row">
+        {shown.map((s) => (
+          <div class:list={["spec", { tbc: !s.confirmed }]}>
+            <dt>{s.label}</dt>
+            <dd translate="no">{s.confirmed ? s.value : `${s.value} (to confirm)`}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+<style>
+  .specs {
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--steel-600);
+  }
+  .spec-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-8);
+  }
+  .spec {
+    display: grid;
+    gap: 0.25rem;
+    padding-left: var(--s-2);
+    border-left: 2px solid var(--orange);
+  }
+  .spec dt {
+    color: var(--steel-400);
+    font-size: var(--text-small);
+  }
+  .spec dd {
+    font-family: var(--font-mono);
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .spec.tbc {
+    border-left-style: dashed;
+    border-left-color: var(--steel-400);
+  }
+  .spec.tbc dd {
+    color: var(--steel-400);
+  }
+</style>

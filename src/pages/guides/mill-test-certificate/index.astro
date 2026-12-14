@@ -1,0 +1,59 @@
+---
+/** Guide: reading a mill test certificate (plan). No real certificate figures are shown. */
+import Base from "../../../layouts/Base.astro";
+import ContactActions from "../../../components/ContactActions.astro";
+import "../../../styles/prose.css";
+import { Image } from "astro:assets";
+import mtc from "../../../assets/photos/sample-mtc.jpg";
+const page = "MTC guide";
+const fields = [
+  ["Mill and certificate number", "Who rolled the steel and the certificate’s own reference."],
+  ["Standard and grade", "For example IS 2062 E250 BR. This must match your order."],
+  ["Heat or cast number", "The batch of steel the certificate covers. IS 2062 (Part 1):2025 no longer requires it to be stamped on the plate, so also match the mill, grade and size."],
+  ["Size and quantity", "Thickness, width, length and the number of pieces or weight covered."],
+  ["Chemical composition", "Carbon, manganese, sulphur, phosphorus and others, as a percentage, against the standard’s limits."],
+  ["Mechanical properties", "Yield strength, tensile strength and elongation from the mill’s tests."],
+  ["Impact test", "Shown for sub-qualities that need it, with the test temperature."],
+  ["Signature and date", "The mill’s quality sign-off."],
+];
+---
+
+<Base
+  title="How to read a mill test certificate (MTC)"
+  description="What each part of a steel mill test certificate means: standard and grade, heat number, chemistry, strength and impact results, and what to check on delivery."
+  pageName={page}
+  crumbs={[{ name: "Steel", path: "/steel/" }, { name: "MTC guide", path: "/guides/mill-test-certificate/" }]}
+>
+  <section class="section prose-page">
+    <div class="container prose">
+      <h1 class="display">How to read a mill test certificate</h1>
+      <p class="lead">The mill test certificate (MTC, or test certificate) records what the mill tested in the steel you bought.</p>
+      <h2>What is on it</h2>
+      <section class="table-wrap" tabindex="0" aria-label="Parts of a mill test certificate">
+        <table>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it tells you</th></tr></thead>
+          <tbody>{fields.map(([a, b]) => <tr><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody>
+        </table>
+      </section>
+      <h2 id="sample">A sample certificate</h2>
+      <p>This is a made-up sample, laid out like the type 3.1 certificate a mill sends with boiler plate. Every number on it is invented. On a real one, look for the heat number, grade, chemistry, tensile and impact results, and ask for the certificate of the lot you buy.</p>
+      <figure class="mtc-sample"><Image src={mtc} widths={[640, 1000, 1600]} sizes="(min-width: 64rem) 46rem, 100vw" alt="A made-up sample mill test certificate for 25 mm ASTM A516 Gr 70 plate, marked SAMPLE, showing where the heat number, chemistry, tensile and impact results sit" /></figure>
+      <h2>What to check on delivery</h2>
+      <ul>
+        <li>The standard and grade match your order.</li>
+        <li>The size and quantity match the bill and the steel delivered.</li>
+        <li>The results sit inside the standard’s limits for that grade.</li>
+      </ul>
+      <p>If anything does not match, raise it before you accept the load. Every supply from us comes with its mill test certificate, and we can go through it with you.</p>
+      <p><a href="/steel/ms-plates/">MS plates</a> · <a href="/guides/ms-plate-weight-chart/">Plate weight chart</a></p>
+      <div class="guide-actions"><ContactActions page={page} /></div>
+    </div>
+  </section>
+</Base>
+
+<style>.guide-actions { margin-top: var(--s-3); }</style>
+
+<style>
+  .mtc-sample { margin: var(--s-4) 0; }
+  .mtc-sample img { width: 100%; height: auto; border: 1px solid rgb(20 17 13 / 0.2); }
+</style>

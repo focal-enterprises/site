@@ -1,0 +1,49 @@
+---
+/** Hollow sections (plan): square and rectangular to IS 4923. Confirmed facts only; round and sizes await the owner. */
+import Base from "../../../layouts/Base.astro";
+import HubHero from "../../../components/HubHero.astro";
+import BrandsWeStock from "../../../components/BrandsWeStock.astro";
+import SpecCard from "../../../components/SpecCard.astro";
+import "../../../styles/prose.css";
+const page = "Hollow sections";
+const faq = [
+  { q: "Which standard do your hollow sections follow?", a: "IS 4923, the Indian Standard for hollow steel sections for structural use." },
+  { q: "What are SHS and RHS?", a: "SHS is a square hollow section and RHS a rectangular hollow section. They are sized by outside dimensions and wall thickness, for example 40 × 40 × 2.5 mm." },
+  { q: "Do I get a mill test certificate?", a: "Yes. Every supply comes with the mill test certificate from the mill." },
+  { q: "What is today’s rate?", a: "Rates change daily with the mills. Send the size, thickness, length and quantity on WhatsApp and we reply with today’s rate and stock." },
+];
+---
+
+<Base
+  title="MS square and rectangular pipe | Focal Enterprises, Bhopal"
+  description="Square and rectangular hollow sections to IS 4923 with the mill test certificate, supplied across India. Send size and thickness on WhatsApp for today’s rate."
+  pageName={page}
+  crumbs={[{ name: "Steel", path: "/steel/" }, { name: page, path: "/steel/hollow-sections/" }]}
+  overlay
+  headlineFont="display"
+>
+  <HubHero photo="reg-channels" title="Hollow sections" lead="Square and rectangular hollow sections to IS 4923, with the mill test certificate." page={page} />
+
+  <section class="section prose-page">
+    <div class="container prod-grid">
+    <div class="prose">
+      <h2>What we supply</h2>
+      <p>Square (SHS) and rectangular (RHS) hollow sections, often called MS square pipe and rectangular pipe, for gates, grills, sheds, frames, furniture and light structures.</p>
+      <p>Tell us the outside size, wall thickness, length and quantity, and we confirm what is in the godown today.</p>
+      <h2>Reading a hollow section size</h2>
+      <p>A size such as 50 × 25 × 2 mm means 50 mm by 25 mm outside, with a 2 mm wall. Weight depends on the wall thickness as much as the outside size, so always give both.</p>
+      <h2>Common questions</h2>
+      <div class="faq-acc">{faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
+      <p><a href="/guides/mill-test-certificate/">How to read an MTC</a> · <a href="/steel/structural-steel/">Structural steel</a> · <a href="/steel/">All steel</a></p>
+    </div>
+    <SpecCard stamp="IS 4923" stampNote="IS 4923 covers hollow steel sections for structural use." item="Hollow sections" page={page} rows={[["Sections", "SHS and RHS"], ["Standard", "IS 4923"], ["Certificate", "Mill test certificate with every supply"]]} />
+    </div>
+  </section>
+
+  <BrandsWeStock slug="steel" title="Mills we stock" heading="prose" />
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  })} />
+</Base>
