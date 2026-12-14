@@ -349,7 +349,7 @@ Last updated: independent audit, 2026-12-07 (28 rows downgraded; 12 rows added i
 | 16.15 | Directions button (needs the godown Maps pin) | Done (hidden) | `src/components/Footer.astro:69` |
 | 16.16 | Reduced-motion CSS keeps fades (`base.css:204` currently removes keyframe fades too) | Done | `src/styles/base.css:491` |
 | 16.17 | modern-web-guidance guides applied in the Home PR; PR description names each guide and the file it shaped | Done | `docs/modern-web-guidance.md:5` |
-| 16.18 | Slop detector scans rendered pages in CI and is blocking | Done | `.github/workflows/ci.yml:39` |
+| 16.18 | Slop detector scans rendered pages in CI and is blocking | Done | `.github/workflows/ci.yml:49` |
 | 16.19 | Contrast warning in direction C fixed in the real page | Done | Detector clean on rendered pages (`scripts/detect-rendered.sh:3`) |
 | 16.20 | One accent colour only (no second accent) | Done | `DESIGN.md:258` |
 | 16.21 | Spec table heading "Popular sizes and grades" | Done | `src/data/home.ts:145` |
@@ -425,7 +425,7 @@ Last updated: independent audit, 2026-12-07 (28 rows downgraded; 12 rows added i
 | 18.33 | Note in the checklist which taste-skill rules we overrode, and why | Done | `docs/brief-checklist.md:425` |
 | 18.34 | Attention check: hosted trial once the real photos are in | Later | After the real photos (hosted trial, e.g. Attention Insight) |
 | 18.35 | Temporary photos for the six slots, graded, recorded in TEMP-PHOTOS.md | Done | Six free-licence photos with two spares each, recorded in `TEMP-PHOTOS.md:11`; one grade with per-photo dials (`scripts/photos.mjs:30`); only the graded 2400 px masters are committed |
-| 18.36 | Text over every photo passes measured contrast (4.5:1, large text 3:1) at 390 and 1280 | Done | `scripts/check-photo-contrast.mjs:2`: 115 elements, 0 failures; blocking in CI (`.github/workflows/ci.yml:42`) |
+| 18.36 | Text over every photo passes measured contrast (4.5:1, large text 3:1) at 390 and 1280 | Done | `scripts/check-photo-contrast.mjs:2`: 115 elements, 0 failures; blocking in CI (`.github/workflows/ci.yml:52`) |
 | 18.37 | Each photo slot crops well on phones and desktop, no awkward cut-offs | Done | Checked per slot at 390 and 1280; hero photo crop `src/pages/index.astro:176` |
 | 18.38 | Photo credits shown where the licence asks (CC BY / BY-SA) | Done | `src/components/Footer.astro:27` |
 
