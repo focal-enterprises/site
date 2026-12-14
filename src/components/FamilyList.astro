@@ -24,7 +24,7 @@ const standards = [...new Set(families.flatMap((f) => stdOf(f.detail)))];
       {
         families.map((f) => (
           <li data-tags={stdOf(f.detail).join(" ")}>
-            {photoOf[f.name] && <Photo name={photoOf[f.name]} sizes="(min-width: 48rem) 160px, 96px" alt="" class="family-thumb" />}
+            {photoOf[f.name] && <Photo name={photoOf[f.name]} sizes="(min-width: 48rem) 160px, 96px" square={[96, 192, 320, 480]} alt="" class="family-thumb" />}
             {f.href ? <a class="family-name" href={f.href}>{f.name}</a> : <span class="family-name">{f.name}</span>}
             {f.detail && <span class="family-detail" translate="no">{f.detail}</span>}
           </li>

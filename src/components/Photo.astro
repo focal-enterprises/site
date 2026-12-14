@@ -28,9 +28,11 @@ interface Props {
    * hero on a phone shows only a narrow middle slice of a wide photo, so the full-width file
    * wastes most of its bytes; the square holds that slice with half the pixels.
    */
-  phoneSquare?: { sizes: string; widths: number[] };
+  phoneSquare?: { sizes: string; widths: number[]; quality?: number };
+  /** Always a centred square crop at these widths (thumbnails shown square): no unseen width is sent. */
+  square?: number[];
 }
-const { name: slot, sizes, priority = false, class: className, alt, widths: wanted, quality = 62, phoneSquare } = Astro.props;
+const { name: slot, sizes, priority = false, class: className, alt, widths: wanted, quality = 62, phoneSquare, square: squareWidths } = Astro.props;
 const files = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.jpg", {
   eager: true,
 });
@@ -46,13 +48,13 @@ if (Math.max(...asked) > meta.width && !widths.includes(meta.width)) widths.push
 // Must match the breakpoint where the hero's box turns phone-shaped (47.99rem in the components).
 const PHONE = "(max-width: 47.99rem)";
 const side = Math.min(meta.width, meta.height);
-async function set(format: "avif" | "webp" | "jpg", ws: number[], crop: boolean) {
+async function set(format: "avif" | "webp" | "jpg", ws: number[], crop: boolean, q = quality) {
   const imgs = await Promise.all(
     ws.map((w) =>
       getImage(
         crop
-          ? { src: src!, width: w, height: w, fit: "cover", position: "center", format, quality }
-          : { src: src!, width: w, format, quality },
+          ? { src: src!, width: w, height: w, fit: "cover", position: "center", format, quality: q }
+          : { src: src!, width: w, format, quality: q },
       ),
     ),
   );
@@ -60,11 +62,18 @@ async function set(format: "avif" | "webp" | "jpg", ws: number[], crop: boolean)
 }
 let sources: { media?: string; type: string; srcset: string; sizes: string }[] = [];
 let fallback: { src: string; srcset: string } | null = null;
-if (phoneSquare) {
+if (squareWidths) {
+  const sq = squareWidths.filter((w) => w <= side);
+  if (!sq.length) sq.push(side);
+  for (const f of ["avif", "webp"] as const)
+    sources.push({ type: `image/${f}`, srcset: (await set(f, sq, true)).srcset, sizes });
+  const jpg = await set("jpg", sq, true);
+  fallback = { src: jpg.first, srcset: jpg.srcset };
+} else if (phoneSquare) {
   const sq = phoneSquare.widths.filter((w) => w <= side);
   if (!sq.length) sq.push(side);
   for (const f of ["avif", "webp"] as const)
-    sources.push({ media: PHONE, type: `image/${f}`, srcset: (await set(f, sq, true)).srcset, sizes: phoneSquare.sizes });
+    sources.push({ media: PHONE, type: `image/${f}`, srcset: (await set(f, sq, true, phoneSquare.quality ?? quality)).srcset, sizes: phoneSquare.sizes });
   for (const f of ["avif", "webp"] as const)
     sources.push({ type: `image/${f}`, srcset: (await set(f, widths, false)).srcset, sizes });
   const jpg = await set("jpg", widths, false);
@@ -80,8 +89,8 @@ if (phoneSquare) {
         src={fallback.src}
         srcset={fallback.srcset}
         sizes={sizes}
-        width={meta.width}
-        height={meta.height}
+        width={squareWidths ? side : meta.width}
+        height={squareWidths ? side : meta.height}
         alt={alt ?? meta.alt}
         loading={priority ? "eager" : "lazy"}
         fetchpriority={priority ? "high" : undefined}
